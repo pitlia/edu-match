@@ -18,7 +18,7 @@ export default function AppLayout({ children }) {
         <div className="min-h-screen bg-white text-[#111827] flex flex-col font-sans selection:bg-[#144E5A] selection:text-white">
             <Header navItems={navItems} />
 
-            <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-16">
+            <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-16 print:p-0">
                 {children}
             </main>
 
