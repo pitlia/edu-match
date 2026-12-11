@@ -1,46 +1,56 @@
 import React from 'react';
+import { Link } from '@inertiajs/react';
 
-export default function MajorRankingList({ ranking }) {
+export default function MajorRankingList({ ranking = [], alternative, assessmentId }) {
+    const otherChoices = ranking.slice(1);
+    if (otherChoices.length === 0) return null;
+
     return (
-        <section aria-label="Peringkat 4 Program Keahlian" className="space-y-4 pt-2">
-            <div>
-                <h3 className="text-lg font-bold text-[#111827]">
-                    Perbandingan skor 4 program keahlian
-                </h3>
-                <p className="text-xs text-[#6B7280] mt-1">
-                    Hasil agregasi fungsi utilitas SMART dan pembobotan ROC masing-masing jurusan.
-                </p>
-            </div>
+        <section aria-label="Pilihan lainnya" className="pt-1">
+            <h3 className="text-sm sm:text-base font-bold text-[#111827] mb-3">
+                Pilihan lainnya
+            </h3>
 
             <div className="border-t border-[#E5E7EB] divide-y divide-[#E5E7EB]">
-                {ranking.map((item, idx) => {
-                    const isFirst = idx === 0;
+                {otherChoices.map((item) => {
+                    const isAlternative = alternative && item.major_id === alternative.major_id;
 
                     return (
-                        <div key={item.code} className="py-4">
-                            <div className="flex items-baseline justify-between gap-4 mb-2">
-                                <div className="flex items-baseline gap-3 min-w-0">
-                                    <span className={`text-sm font-extrabold tabular-nums w-7 shrink-0 ${isFirst ? 'text-[#144E5A]' : 'text-[#6B7280]'}`}>
-                                        #{item.rank}
+                        <div key={item.code} className="py-5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="flex items-start gap-4 min-w-0">
+                                    <span className="text-sm text-[#4B5563] tabular-nums w-4 pt-0.5 shrink-0">
+                                        {item.rank}
                                     </span>
-                                    <span className="font-semibold text-sm text-[#111827]">
-                                        {item.name}
-                                    </span>
-                                    <span className="text-xs font-bold text-[#144E5A]">
-                                        {item.code}
+                                    <div className="min-w-0">
+                                        <div className="font-bold text-sm text-[#111827] leading-snug">
+                                            {item.name}
+                                        </div>
+                                        <div className="text-xs text-[#6B7280] mt-0.5 tabular-nums">
+                                            {item.is_full ? 'Kuota penuh' : `Sisa ${item.remaining_quota} kursi`}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-center justify-between sm:justify-end gap-3 pl-8 sm:pl-0 shrink-0">
+                                    {isAlternative && (
+                                        <Link
+                                            href={`/pendaftaran?assessment_id=${assessmentId}&major_id=${item.major_id}`}
+                                            className="min-h-[36px] inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg border border-[#CBD5E1] bg-white hover:border-[#144E5A] hover:text-[#144E5A] text-xs font-semibold text-[#111827] transition-colors"
+                                        >
+                                            Pilih sebagai cadangan
+                                        </Link>
+                                    )}
+                                    <span className="text-base sm:text-lg font-extrabold text-[#111827] tabular-nums w-16 text-right">
+                                        {item.percentage}%
                                     </span>
                                 </div>
-                                <span className="text-sm font-extrabold text-[#111827] tabular-nums shrink-0">
-                                    {item.percentage}%
-                                </span>
                             </div>
 
-                            <div className="h-2 w-full bg-[#E3EBEE] rounded-full overflow-hidden">
+                            <div className="mt-3 ml-8 h-1.5 bg-[#E5EBEE] rounded-full overflow-hidden">
                                 <div
-                                    className={`h-full rounded-full transition-all duration-300 ${
-                                        isFirst ? 'bg-[#144E5A]' : 'bg-[#94A3B8]'
-                                    }`}
-                                    style={{ width: `${item.percentage}%` }}
+                                    className="h-full bg-[#7F989E] rounded-full transition-all duration-300"
+                                    style={{ width: `${Math.min(100, Math.max(0, item.percentage))}%` }}
                                 />
                             </div>
                         </div>
