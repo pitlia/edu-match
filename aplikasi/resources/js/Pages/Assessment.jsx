@@ -168,19 +168,14 @@ export default function Assessment({ criteria, majors, riasecQuestions }) {
         <AppLayout>
             <Head title="Tes Penjurusan SPK SMARTER" />
 
-            <div className="max-w-4xl mx-auto space-y-8">
-                {/* Header Info */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="max-w-3xl mx-auto space-y-8 pt-4">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E7EB] pb-6">
                     <div>
-                        <div className="flex items-center gap-2 text-indigo-600 text-xs font-semibold uppercase tracking-wider mb-2">
-                            <Compass className="w-4 h-4" />
-                            Asesmen Adaptif SPK SMARTER
-                        </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                            Instrumen Tes Penjurusan Siswa
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
+                            Tes penjurusan SMARTER
                         </h1>
-                        <p className="text-sm text-slate-600 mt-1">
-                            Integrasi nilai rapor akademik & instrumen psikometrik RIASEC Holland Code.
+                        <p className="text-sm text-[#6B7280] mt-1.5">
+                            Isi data diri, nilai rapor 4 mapel, dan 15 butir kuesioner minat RIASEC.
                         </p>
                     </div>
 
@@ -188,33 +183,23 @@ export default function Assessment({ criteria, majors, riasecQuestions }) {
                 </div>
 
                 {/* Stepper Tabs */}
-                <div className="grid grid-cols-3 gap-3">
+                <div className="flex border-b border-[#E5E7EB] gap-6 overflow-x-auto">
                     {[
-                        { stepNum: 1, title: 'Data Diri', subtitle: 'Nama & NISN' },
-                        { stepNum: 2, title: 'Nilai Rapor', subtitle: '4 Mapel Pokok' },
-                        { stepNum: 3, title: 'Kuesioner Minat', subtitle: 'RIASEC Psikometrik' },
+                        { stepNum: 1, title: '1. Data diri' },
+                        { stepNum: 2, title: '2. Nilai rapor' },
+                        { stepNum: 3, title: '3. Minat RIASEC' },
                     ].map((tab) => (
                         <button
                             key={tab.stepNum}
                             type="button"
                             onClick={() => setStep(tab.stepNum)}
-                            className={`p-3 rounded-2xl border text-left transition-all ${
+                            className={`pb-3 text-sm whitespace-nowrap border-b-2 transition-colors ${
                                 step === tab.stepNum
-                                    ? 'bg-indigo-50 border-indigo-300 text-indigo-900 shadow-xs'
-                                    : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300'
+                                    ? 'border-[#144E5A] text-[#111827] font-semibold'
+                                    : 'border-transparent text-[#6B7280] hover:text-[#111827]'
                             }`}
                         >
-                            <div className="flex items-center gap-2 text-xs font-semibold">
-                                <span
-                                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] ${
-                                        step === tab.stepNum ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
-                                    }`}
-                                >
-                                    {tab.stepNum}
-                                </span>
-                                {tab.title}
-                            </div>
-                            <div className="text-[11px] text-slate-500 mt-1 truncate">{tab.subtitle}</div>
+                            {tab.title}
                         </button>
                     ))}
                 </div>

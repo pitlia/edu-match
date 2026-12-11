@@ -8,33 +8,33 @@ export default function Majors({ majors = [] }) {
         <AppLayout>
             <Head title="Katalog Program Keahlian SMK" />
 
-            <div className="max-w-6xl mx-auto space-y-8">
-                <div className="border-b border-stone-200 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div className="max-w-2xl">
-                        <h1 className="text-2xl sm:text-3xl font-extrabold text-stone-900">
-                            Katalog Program Keahlian SMK
+            <div className="space-y-8 pt-4">
+                <div className="border-b border-[#E5E7EB] pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div className="max-w-xl">
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
+                            Katalog program keahlian
                         </h1>
-                        <p className="text-sm text-stone-600 mt-2 leading-relaxed">
-                            Pelajari deskripsi kompetensi, fasilitas praktik, prospek karir lulusan, serta keterisian pagu masing-masing jurusan sebelum mendaftar.
+                        <p className="text-sm text-[#6B7280] mt-1.5 leading-relaxed">
+                            Deskripsi kompetensi, fasilitas praktik, prospek karir, dan sisa kuota untuk 4 jurusan SMK.
                         </p>
                     </div>
                     <Link
                         href="/tes-penjurusan"
-                        className="inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg bg-[#0F4C5C] hover:bg-[#0B3B48] text-white text-sm font-semibold transition-colors shrink-0"
+                        className="inline-flex items-center justify-center min-h-[42px] px-5 py-2 rounded-lg bg-[#FFC542] hover:bg-[#F5B82E] text-[#111827] text-sm font-semibold transition-colors shrink-0"
                     >
-                        Uji Kecocokan Jurusan
+                        Uji kecocokan jurusan
                     </Link>
                 </div>
 
                 {majors.length === 0 ? (
-                    <div className="rounded-xl border border-stone-200 bg-white p-10 text-center">
-                        <p className="text-sm font-semibold text-stone-900">Katalog jurusan belum tersedia.</p>
-                        <p className="text-xs text-stone-600 mt-1">
-                            Data program keahlian belum dimuat ke database. Jalankan seeder untuk menambahkan data awal.
+                    <div className="py-10 text-center border-b border-[#E5E7EB]">
+                        <p className="text-sm font-semibold text-[#111827]">Katalog jurusan belum tersedia.</p>
+                        <p className="text-xs text-[#6B7280] mt-1">
+                            Jalankan seeder database (EduMatchSeeder) untuk memuat data awal.
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="divide-y divide-[#E5E7EB]">
                         {majors.map((major) => (
                             <MajorDetailCard key={major.id} major={major} />
                         ))}

@@ -1,37 +1,30 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { Award } from 'lucide-react';
 
 export default function AlternativeRecommendationCard({ alternative, assessmentId }) {
     if (!alternative) return null;
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-            <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 border border-slate-200">
-                    <Award className="w-6 h-6 text-indigo-600" />
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div className="flex items-center gap-2.5 text-xs">
+                    <span className="font-bold text-[#144E5A]">Pilihan cadangan (#2)</span>
+                    <span className="text-[#6B7280]">&bull;</span>
+                    <span className="font-bold text-[#111827] tabular-nums">{alternative.percentage}% cocok</span>
                 </div>
-                <div>
-                    <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
-                            Rekomendasi Cadangan (#2)
-                        </span>
-                        <span className="text-xs font-bold text-indigo-600">{alternative.percentage}% Cocok</span>
-                    </div>
-                    <h3 className="font-bold text-slate-900 text-base mt-0.5">
-                        {alternative.name} ({alternative.code})
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                        Pilihan alternatif kedua jika kuota jurusan pertama terpenuhi. Sisa kuota: {alternative.remaining_quota} kursi.
-                    </p>
-                </div>
+                <h3 className="font-bold text-[#111827] text-base sm:text-lg mt-1">
+                    {alternative.name} ({alternative.code})
+                </h3>
+                <p className="text-xs text-[#6B7280] mt-1 tabular-nums">
+                    Alternatif kedua jika kuota pilihan pertama terpenuhi. Sisa kuota: {alternative.remaining_quota} kursi.
+                </p>
             </div>
 
             <Link
                 href={`/pendaftaran?assessment_id=${assessmentId}&major_id=${alternative.major_id}`}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-200 transition-all self-start sm:self-center"
+                className="min-h-[42px] inline-flex items-center justify-center px-4 py-2 rounded-lg border border-[#D1D5DB] bg-white hover:border-[#144E5A] hover:text-[#144E5A] text-[#111827] text-xs font-semibold transition-colors shrink-0 self-start sm:self-center"
             >
-                Pilih Cadangan Ini
+                Pilih cadangan ini
             </Link>
         </div>
     );

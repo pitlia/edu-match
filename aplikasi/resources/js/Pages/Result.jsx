@@ -5,9 +5,8 @@ import PrimaryRecommendationCard from '../Components/Result/PrimaryRecommendatio
 import AlternativeRecommendationCard from '../Components/Result/AlternativeRecommendationCard';
 import MajorRankingList from '../Components/Result/MajorRankingList';
 import SmarterMathBreakdown from '../Components/Result/SmarterMathBreakdown';
-import { CheckCircle2, Printer, RotateCcw } from 'lucide-react';
 
-export default function Result({ assessment, majors }) {
+export default function Result({ assessment }) {
     const results = assessment.results;
     const ranking = results.ranking || [];
     const primary = results.primary_recommendation;
@@ -17,49 +16,41 @@ export default function Result({ assessment, majors }) {
         <AppLayout>
             <Head title={`Hasil Rekomendasi - ${assessment.student_name}`} />
 
-            <div className="max-w-4xl mx-auto space-y-8">
-                {/* Header Title */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+            <div className="max-w-4xl mx-auto space-y-8 pt-4">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E7EB] pb-6">
                     <div>
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold mb-2">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                            Kalkulasi SPK SMARTER Berhasil
-                        </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                            Hasil Rekomendasi Penjurusan
+                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
+                            Hasil rekomendasi penjurusan
                         </h1>
-                        <p className="text-sm text-slate-600 mt-1">
-                            Calon Siswa: <span className="text-slate-900 font-semibold">{assessment.student_name}</span>{' '}
-                            {assessment.student_nisn && `(NISN: ${assessment.student_nisn})`}
+                        <p className="text-sm text-[#6B7280] mt-1.5">
+                            Calon siswa: <span className="text-[#111827] font-semibold">{assessment.student_name}</span>
+                            {assessment.student_nisn && ` (NISN: ${assessment.student_nisn})`}
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 print:hidden">
                         <button
+                            type="button"
                             onClick={() => window.print()}
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium border border-slate-200 shadow-2xs transition-all"
+                            className="min-h-[40px] px-4 py-2 rounded-lg bg-white hover:bg-gray-50 text-[#111827] text-xs font-semibold border border-[#D1D5DB] transition-colors"
                         >
-                            <Printer className="w-4 h-4 text-slate-600" /> Cetak Hasil
+                            Cetak hasil
                         </button>
                         <Link
                             href="/tes-penjurusan"
-                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium border border-slate-200 shadow-2xs transition-all"
+                            className="min-h-[40px] inline-flex items-center px-4 py-2 rounded-lg bg-white hover:bg-gray-50 text-[#111827] text-xs font-semibold border border-[#D1D5DB] transition-colors"
                         >
-                            <RotateCcw className="w-4 h-4 text-slate-600" /> Tes Ulang
+                            Tes ulang
                         </Link>
                     </div>
                 </div>
 
-                {/* 1. Primary Recommendation Highlight */}
                 <PrimaryRecommendationCard primary={primary} assessmentId={assessment.id} />
 
-                {/* 2. Alternative Recommendation Backup */}
                 <AlternativeRecommendationCard alternative={alternative} assessmentId={assessment.id} />
 
-                {/* 3. Ranking Comparison for All 4 Majors */}
                 <MajorRankingList ranking={ranking} />
 
-                {/* 4. Detailed Math Breakdown Accordion (Thesis Verification) */}
                 <SmarterMathBreakdown ranking={ranking} />
             </div>
         </AppLayout>
