@@ -1,7 +1,5 @@
 <?php
 
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EduMatchController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,18 +18,3 @@ Route::get('/katalog-jurusan', [EduMatchController::class, 'majorsCatalog'])->na
 Route::get('/pendaftaran', [EduMatchController::class, 'registerForm'])->name('registration.form');
 Route::post('/pendaftaran', [EduMatchController::class, 'storeRegistration'])->name('registration.store');
 Route::get('/pendaftaran/bukti/{number}', [EduMatchController::class, 'registrationProof'])->name('registration.proof');
-
-// Autentikasi Admin / Panitia PPDB
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
-Route::post('/login', [AuthController::class, 'login'])->name('login.attempt')->middleware('guest');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
-
-// Panel Admin / Panitia PPDB (Dilindungi Auth)
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
-    Route::put('/majors/{major}', [AdminController::class, 'updateMajor'])->name('majors.update');
-    Route::put('/majors/{major}/weights', [AdminController::class, 'updateMajorWeights'])->name('majors.weights');
-    Route::post('/questions', [AdminController::class, 'storeQuestion'])->name('questions.store');
-    Route::delete('/questions/{question}', [AdminController::class, 'deleteQuestion'])->name('questions.delete');
-    Route::patch('/registrations/{registration}/status', [AdminController::class, 'updateRegistrationStatus'])->name('registrations.status');
-});

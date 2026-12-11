@@ -2,10 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Models\Criterion;
 use App\Models\Major;
 use App\Models\Registration;
-use App\Models\User;
 use Database\Seeders\EduMatchSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -102,35 +100,5 @@ class EduMatchFlowTest extends TestCase
         $registration = Registration::where('nisn', '0055667788')->firstOrFail();
         $this->assertNotNull($registration->documents['kartu_keluarga']['path'] ?? null);
         Storage::disk('public')->assertExists($registration->documents['kartu_keluarga']['path']);
-    }
-
-    public function test_admin_routes_require_authentication_and_allow_crud(): void
-    {
-        $this->get('/admin')->assertRedirect('/login');
-
-        $admin = User::where('email', 'admin@edumatch.sch.id')->firstOrFail();
-        $this->actingAs($admin)->get('/admin')->assertStatus(200);
-
-        $major = Major::firstOrFail();
-        $this->actingAs($admin)->put("/admin/majors/{$major->id}", [
-            'name' => $major->name,
-            'quota' => 80,
-            'enrolled_count' => $major->enrolled_count,
-            'description' => $major->description,
-        ])->assertStatus(302);
-        $this->assertDatabaseHas('majors', ['id' => $major->id, 'quota' => 80]);
-
-        $criteriaIds = Criterion::orderBy('id')->pluck('id')->all();
-        $this->actingAs($admin)->put("/admin/majors/{$major->id}/weights", [
-            'ordered_criteria_ids' => $criteriaIds,
-        ])->assertStatus(302);
-
-        $this->actingAs($admin)->post('/admin/questions', [
-            'category' => 'RIASEC_I',
-            'text' => 'Saya senang menganalisis pola data dalam penelitian.',
-        ])->assertStatus(302);
-        $this->assertDatabaseHas('riasec_questions', [
-            'text' => 'Saya senang menganalisis pola data dalam penelitian.',
-        ]);
     }
 }

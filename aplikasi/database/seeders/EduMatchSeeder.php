@@ -6,10 +6,8 @@ use App\Models\Criterion;
 use App\Models\Major;
 use App\Models\MajorCriteriaWeight;
 use App\Models\RiasecQuestion;
-use App\Models\User;
 use App\Services\SmarterSpkService;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class EduMatchSeeder extends Seeder
 {
@@ -207,16 +205,7 @@ class EduMatchSeeder extends Seeder
             }
         }
 
-        // 4. Default Admin / Panitia PPDB Account
-        User::updateOrCreate(
-            ['email' => 'admin@edumatch.sch.id'],
-            [
-                'name' => 'Admin Panitia PPDB',
-                'password' => Hash::make('admin12345'),
-            ]
-        );
-
-        // 5. Bank Butir Instrumen RIASEC (Dinamis di DB)
+        // 4. Bank Butir Instrumen RIASEC (Dinamis di DB)
         $riasecQuestions = [
             ['code' => 'q_r1', 'category' => 'RIASEC_R', 'text' => 'Saya senang merakit, memperbaiki, atau mengotak-atik perangkat fisik dan mesin.'],
             ['code' => 'q_r2', 'category' => 'RIASEC_R', 'text' => 'Saya lebih suka bekerja di luar ruangan atau laboratorium praktik daripada duduk seharian.'],
