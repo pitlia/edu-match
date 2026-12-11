@@ -1,9 +1,35 @@
 import React, { useState } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import AppLayout from '../Layouts/AppLayout';
 
 export default function Simulation({ samples = [], metrics }) {
+    const { flash } = usePage().props;
     const [selectedSample, setSelectedSample] = useState(samples[0] || null);
+    const csvForm = useForm({
+        csv_file: null,
+        replace_existing: false,
+    });
+
+    const handleCsvImport = (e) => {
+        e.preventDefault();
+        csvForm.post('/validasi-ta/import-csv', {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => csvForm.reset('csv_file'),
+        });
+    };
+
+    const downloadCsvTemplate = () => {
+        const header = 'student_name,actual_major_code,MAT,IPA,BIND,BING,RIASEC_R,RIASEC_I,RIASEC_A,RIASEC_S,RIASEC_E,RIASEC_C\n';
+        const row = 'Budi Santoso,RPL,90,82,78,86,45,92,50,55,60,88\n';
+        const blob = new Blob([header + row], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'template-ground-truth-edumatch.csv';
+        link.click();
+        URL.revokeObjectURL(url);
+    };
 
     return (
         <AppLayout>
@@ -16,7 +42,7 @@ export default function Simulation({ samples = [], metrics }) {
                             Validasi model SMARTER
                         </h1>
                         <p className="text-sm text-[#6B7280] mt-1.5">
-                            Uji akurasi terhadap {metrics.total_samples} sampel ground truth historis serta uji sensitivitas Spearman pada perturbasi skor &plusmn;5%.
+                            Uji akurasi terhadap {metrics.total_samples} sampel ground truth dari database serta uji sensitivitas Spearman pada perturbasi skor &plusmn;5%.
                         </p>
                     </div>
 
@@ -27,6 +53,12 @@ export default function Simulation({ samples = [], metrics }) {
                         Coba asesmen siswa
                     </Link>
                 </div>
+
+                {flash?.success && (
+                    <div className="p-3.5 rounded-xl bg-[#EEF5F7] border border-[#C6DCE1] text-xs font-semibold text-[#144E5A]">
+                        {flash.success}
+                    </div>
+                )}
 
                 {/* Strip Metrik Terhitung */}
                 <dl className="grid grid-cols-2 lg:grid-cols-4 border-y border-[#E5E7EB] divide-y sm:divide-y-0 sm:divide-x divide-[#E5E7EB]">
@@ -56,11 +88,59 @@ export default function Simulation({ samples = [], metrics }) {
                     </div>
                 </dl>
 
+                {/* Import CSV Dataset */}
+                <form
+                    onSubmit={handleCsvImport}
+                    className="p-5 rounded-2xl bg-[#F7F9FA] border border-[#E5E7EB] flex flex-col md:flex-row md:items-center justify-between gap-4"
+                >
+                    <div className="space-y-1">
+                        <h2 className="text-sm font-bold text-[#111827]">Import dataset Ground Truth (CSV)</h2>
+                        <p className="text-xs text-[#6B7280]">
+                            Unggah data siswa asli dari Excel/CSV untuk menghitung ulang akurasi dan sensitivitas secara dinamis.
+                        </p>
+                        <button
+                            type="button"
+                            onClick={downloadCsvTemplate}
+                            className="text-xs font-semibold text-[#144E5A] underline underline-offset-4"
+                        >
+                            Unduh contoh template CSV
+                        </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3">
+                        <input
+                            type="file"
+                            accept=".csv,.txt"
+                            onChange={(e) => csvForm.setData('csv_file', e.target.files?.[0] || null)}
+                            className="text-xs text-[#374151] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border file:border-[#D1D5DB] file:bg-white file:text-xs file:font-semibold"
+                        />
+                        <label className="flex items-center gap-1.5 text-xs text-[#4B5563]">
+                            <input
+                                type="checkbox"
+                                checked={csvForm.data.replace_existing}
+                                onChange={(e) => csvForm.setData('replace_existing', e.target.checked)}
+                                className="accent-[#144E5A]"
+                            />
+                            Ganti data lama
+                        </label>
+                        <button
+                            type="submit"
+                            disabled={csvForm.processing || !csvForm.data.csv_file}
+                            className="min-h-[40px] px-4 py-2 rounded-lg bg-[#144E5A] hover:bg-[#0F3D47] text-white text-xs font-semibold disabled:opacity-50"
+                        >
+                            {csvForm.processing ? 'Mengimpor...' : 'Import CSV'}
+                        </button>
+                    </div>
+                    {csvForm.errors.csv_file && (
+                        <p className="text-rose-700 text-xs">{csvForm.errors.csv_file}</p>
+                    )}
+                </form>
+
                 {samples.length === 0 ? (
                     <div className="py-10 text-center border-b border-[#E5E7EB]">
                         <p className="text-sm font-semibold text-[#111827]">Belum ada data sampel uji.</p>
                         <p className="text-xs text-[#6B7280] mt-1">
-                            Tambahkan dataset ground truth di controller untuk menjalankan evaluasi.
+                            Unggah file CSV di atas untuk menjalankan evaluasi model SMARTER.
                         </p>
                     </div>
                 ) : (
@@ -87,10 +167,10 @@ export default function Simulation({ samples = [], metrics }) {
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-[#E5E7EB]">
-                                        {samples.map((s, idx) => {
-                                            const isSelected = selectedSample?.name === s.name;
+                                        {samples.map((s) => {
+                                            const isSelected = selectedSample?.id === s.id;
                                             return (
-                                                <tr key={idx} className={isSelected ? 'bg-[#EEF5F7]' : 'hover:bg-[#F7F9FA]'}>
+                                                <tr key={s.id} className={isSelected ? 'bg-[#EEF5F7]' : 'hover:bg-[#F7F9FA]'}>
                                                     <td className="py-2 px-2">
                                                         <button
                                                             type="button"
@@ -104,10 +184,17 @@ export default function Simulation({ samples = [], metrics }) {
                                                     <td className="py-3 px-3 font-semibold text-[#374151]">{s.actual}</td>
                                                     <td className="py-3 px-3 font-bold text-[#144E5A]">{s.predicted}</td>
                                                     <td className="py-3 px-3 font-semibold text-[#111827] tabular-nums">{s.percentage}%</td>
-                                                    <td className="py-3 px-3 text-right">
+                                                    <td className="py-3 px-3 text-right space-x-3 whitespace-nowrap">
                                                         <span className={`font-semibold ${s.is_match ? 'text-emerald-700' : 'text-amber-700'}`}>
                                                             {s.is_match ? 'Akurat' : 'Meleset'}
                                                         </span>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => router.delete(`/validasi-ta/samples/${s.id}`, { preserveScroll: true })}
+                                                            className="text-rose-700 hover:underline font-medium"
+                                                        >
+                                                            Hapus
+                                                        </button>
                                                     </td>
                                                 </tr>
                                             );

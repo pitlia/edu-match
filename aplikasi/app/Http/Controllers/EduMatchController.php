@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Assessment;
 use App\Models\Criterion;
+use App\Models\GroundTruthSample;
 use App\Models\Major;
 use App\Models\Registration;
+use App\Models\RiasecQuestion;
 use App\Services\SmarterSpkService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -50,35 +52,17 @@ class EduMatchController extends Controller
         $criteria = Criterion::all();
         $majors = Major::all(['id', 'code', 'name', 'badge_color']);
 
-        // Bank Butir Instrumen RIASEC Terstandar (Holland Model)
-        $riasecQuestions = [
-            // R - Realistic
-            ['id' => 'q_r1', 'category' => 'RIASEC_R', 'text' => 'Saya senang merakit, memperbaiki, atau mengotak-atik perangkat fisik dan mesin.'],
-            ['id' => 'q_r2', 'category' => 'RIASEC_R', 'text' => 'Saya lebih suka bekerja di luar ruangan atau laboratorium praktik daripada duduk seharian.'],
-            ['id' => 'q_r3', 'category' => 'RIASEC_R', 'text' => 'Saya tertarik mempelajari cara kerja tanaman, tanah, atau alat-alat teknologi budidaya.'],
-            
-            // I - Investigative
-            ['id' => 'q_i1', 'category' => 'RIASEC_I', 'text' => 'Saya tertantang memecahkan masalah logika matematika, teka-teki logika, atau algoritma.'],
-            ['id' => 'q_i2', 'category' => 'RIASEC_I', 'text' => 'Saya suka mencari tahu cara kerja program komputer atau menganalisis data empiris.'],
-            ['id' => 'q_i3', 'category' => 'RIASEC_I', 'text' => 'Saya senang mengeksplorasi eksperimen ilmiah dan mencari solusi dari fenomena sains.'],
-
-            // A - Artistic
-            ['id' => 'q_a1', 'category' => 'RIASEC_A', 'text' => 'Saya gemar menggambar, mendesain grafis, atau mengedit foto/video secara kreatif.'],
-            ['id' => 'q_a2', 'category' => 'RIASEC_A', 'text' => 'Saya peka terhadap keindahan estetika, keserasian warna, dan gaya berpakaian/busana.'],
-            ['id' => 'q_a3', 'category' => 'RIASEC_A', 'text' => 'Saya menyukai kebebasan berekspresi secara visual tanpa terikat aturan yang monoton.'],
-
-            // S - Social
-            ['id' => 'q_s1', 'category' => 'RIASEC_S', 'text' => 'Saya merasa nyaman berdiskusi, membantu orang lain, dan bekerja sama dalam kelompok.'],
-            ['id' => 'q_s2', 'category' => 'RIASEC_S', 'text' => 'Saya senang mengajari teman yang kesulitan memahami suatu topik pelajaran.'],
-
-            // E - Enterprising
-            ['id' => 'q_e1', 'category' => 'RIASEC_E', 'text' => 'Saya tertarik merintis bisnis, menjual produk, atau mempromosikan ide ke orang lain.'],
-            ['id' => 'q_e2', 'category' => 'RIASEC_E', 'text' => 'Saya percaya diri memimpin suatu regu atau kelompok dalam menyelesaikan proyek.'],
-
-            // C - Conventional
-            ['id' => 'q_c1', 'category' => 'RIASEC_C', 'text' => 'Saya teliti memeriksa detail kecil, ukuran presisi, dan kesalahan dalam pekerjaan.'],
-            ['id' => 'q_c2', 'category' => 'RIASEC_C', 'text' => 'Saya menyukai pekerjaan yang tertata rapi, sistematis, dan mengikuti panduan baku.'],
-        ];
+        // Bank Butir Instrumen RIASEC Dinamis dari Database
+        $riasecQuestions = RiasecQuestion::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($q) => [
+                'id' => $q->code,
+                'category' => $q->category,
+                'text' => $q->text,
+            ])
+            ->values();
 
         return Inertia::render('Assessment', [
             'criteria' => $criteria,
@@ -227,7 +211,12 @@ class EduMatchController extends Controller
         foreach (['kk_file' => 'kartu_keluarga', 'ijazah_file' => 'ijazah_skl', 'pasfoto_file' => 'pasfoto'] as $inputKey => $docKey) {
             if ($request->hasFile($inputKey)) {
                 $file = $request->file($inputKey);
-                $storedDocuments[$docKey] = $file->getClientOriginalName();
+                $storedPath = $file->store('ppdb-documents', 'public');
+                $storedDocuments[$docKey] = [
+                    'original_name' => $file->getClientOriginalName(),
+                    'path' => $storedPath,
+                    'url' => '/storage/' . $storedPath,
+                ];
             }
         }
 
@@ -277,59 +266,8 @@ class EduMatchController extends Controller
         $majors = Major::with('criteriaWeights.criterion')->get();
         $criteria = Criterion::all();
 
-        // Dataset Ground Truth (10 Sampel Siswa Historis dengan Jurusan Riil Aktual)
-        $groundTruthSamples = [
-            [
-                'name' => 'Ahmad Fauzi',
-                'actual_major' => 'RPL',
-                'scores' => ['MAT' => 92, 'IPA' => 84, 'BIND' => 78, 'BING' => 85, 'RIASEC_R' => 45, 'RIASEC_I' => 95, 'RIASEC_A' => 50, 'RIASEC_S' => 55, 'RIASEC_E' => 60, 'RIASEC_C' => 88],
-            ],
-            [
-                'name' => 'Citra Kirana',
-                'actual_major' => 'DKV',
-                'scores' => ['MAT' => 65, 'IPA' => 60, 'BIND' => 85, 'BING' => 88, 'RIASEC_R' => 40, 'RIASEC_I' => 70, 'RIASEC_A' => 96, 'RIASEC_S' => 75, 'RIASEC_E' => 65, 'RIASEC_C' => 70],
-            ],
-            [
-                'name' => 'Dewi Lestari',
-                'actual_major' => 'TB',
-                'scores' => ['MAT' => 60, 'IPA' => 55, 'BIND' => 80, 'BING' => 70, 'RIASEC_R' => 75, 'RIASEC_I' => 50, 'RIASEC_A' => 92, 'RIASEC_S' => 65, 'RIASEC_E' => 85, 'RIASEC_C' => 90],
-            ],
-            [
-                'name' => 'Bambang Supriyanto',
-                'actual_major' => 'ATPH',
-                'scores' => ['MAT' => 70, 'IPA' => 88, 'BIND' => 72, 'BING' => 65, 'RIASEC_R' => 94, 'RIASEC_I' => 80, 'RIASEC_A' => 40, 'RIASEC_S' => 60, 'RIASEC_E' => 75, 'RIASEC_C' => 78],
-            ],
-            [
-                'name' => 'Eko Prasetyo',
-                'actual_major' => 'RPL',
-                'scores' => ['MAT' => 88, 'IPA' => 80, 'BIND' => 74, 'BING' => 82, 'RIASEC_R' => 50, 'RIASEC_I' => 90, 'RIASEC_A' => 60, 'RIASEC_S' => 50, 'RIASEC_E' => 55, 'RIASEC_C' => 85],
-            ],
-            [
-                'name' => 'Fani Anggraini',
-                'actual_major' => 'DKV',
-                'scores' => ['MAT' => 70, 'IPA' => 65, 'BIND' => 82, 'BING' => 85, 'RIASEC_R' => 45, 'RIASEC_I' => 65, 'RIASEC_A' => 94, 'RIASEC_S' => 70, 'RIASEC_E' => 60, 'RIASEC_C' => 72],
-            ],
-            [
-                'name' => 'Gita Maharani',
-                'actual_major' => 'TB',
-                'scores' => ['MAT' => 58, 'IPA' => 62, 'BIND' => 76, 'BING' => 74, 'RIASEC_R' => 70, 'RIASEC_I' => 55, 'RIASEC_A' => 90, 'RIASEC_S' => 60, 'RIASEC_E' => 82, 'RIASEC_C' => 88],
-            ],
-            [
-                'name' => 'Hadi Sucipto',
-                'actual_major' => 'ATPH',
-                'scores' => ['MAT' => 68, 'IPA' => 90, 'BIND' => 70, 'BING' => 60, 'RIASEC_R' => 92, 'RIASEC_I' => 85, 'RIASEC_A' => 42, 'RIASEC_S' => 58, 'RIASEC_E' => 70, 'RIASEC_C' => 80],
-            ],
-            [
-                'name' => 'Intan Permata',
-                'actual_major' => 'RPL',
-                'scores' => ['MAT' => 95, 'IPA' => 86, 'BIND' => 80, 'BING' => 90, 'RIASEC_R' => 40, 'RIASEC_I' => 94, 'RIASEC_A' => 55, 'RIASEC_S' => 60, 'RIASEC_E' => 50, 'RIASEC_C' => 92],
-            ],
-            [
-                'name' => 'Joko Widodo',
-                'actual_major' => 'ATPH',
-                'scores' => ['MAT' => 65, 'IPA' => 85, 'BIND' => 75, 'BING' => 62, 'RIASEC_R' => 90, 'RIASEC_I' => 78, 'RIASEC_A' => 45, 'RIASEC_S' => 65, 'RIASEC_E' => 80, 'RIASEC_C' => 75],
-            ],
-        ];
+        // Dataset Ground Truth Dinamis dari Database
+        $groundTruthSamples = GroundTruthSample::orderBy('id')->get();
 
         $evaluatedSamples = [];
         $correctPredictions = 0;
@@ -337,16 +275,17 @@ class EduMatchController extends Controller
         $stableTopChoiceCount = 0;
 
         foreach ($groundTruthSamples as $sample) {
-            $eval = $this->spkService->evaluate($sample['scores']);
+            $scores = $sample->scores ?? [];
+            $eval = $this->spkService->evaluate($scores);
             $predictedMajor = $eval['primary_recommendation']['code'] ?? null;
-            $isMatch = ($predictedMajor === $sample['actual_major']);
+            $isMatch = ($predictedMajor === $sample->actual_major_code);
             if ($isMatch) {
                 $correctPredictions++;
             }
 
             // Uji sensitivitas nyata: perturbasi skor ±5% lalu ukur korelasi Spearman & kestabilan peringkat #1
             $perturbedScores = [];
-            foreach ($sample['scores'] as $code => $score) {
+            foreach ($scores as $code => $score) {
                 $delta = str_starts_with($code, 'RIASEC_') ? 0.95 : 1.05;
                 $perturbedScores[$code] = min(100, max(0, round($score * $delta, 2)));
             }
@@ -367,8 +306,9 @@ class EduMatchController extends Controller
             }
 
             $evaluatedSamples[] = [
-                'name' => $sample['name'],
-                'actual' => $sample['actual_major'],
+                'id' => $sample->id,
+                'name' => $sample->student_name,
+                'actual' => $sample->actual_major_code,
                 'predicted' => $predictedMajor,
                 'is_match' => $isMatch,
                 'percentage' => $eval['primary_recommendation']['percentage'] ?? 0,
@@ -376,7 +316,7 @@ class EduMatchController extends Controller
             ];
         }
 
-        $total = count($groundTruthSamples);
+        $total = $groundTruthSamples->count();
         $accuracy = $total > 0 ? round(($correctPredictions / $total) * 100, 2) : 0;
         $spearmanAvg = count($spearmanScores) > 0
             ? round(array_sum($spearmanScores) / count($spearmanScores), 4)
@@ -397,5 +337,86 @@ class EduMatchController extends Controller
                 'rank_reversal_resist' => $rankReversalResist,
             ],
         ]);
+    }
+
+    /**
+     * Import Dataset Ground Truth dari file CSV
+     */
+    public function importGroundTruthCsv(Request $request)
+    {
+        $request->validate([
+            'csv_file' => 'required|file|mimes:csv,txt|max:2048',
+            'replace_existing' => 'nullable|boolean',
+        ]);
+
+        $file = $request->file('csv_file');
+        $handle = fopen($file->getRealPath(), 'r');
+        if (!$handle) {
+            return back()->withErrors(['csv_file' => 'File CSV tidak dapat dibaca.']);
+        }
+
+        $header = fgetcsv($handle);
+        if (!$header) {
+            fclose($handle);
+            return back()->withErrors(['csv_file' => 'File CSV kosong.']);
+        }
+
+        $normalizedHeader = array_map(fn ($col) => trim(preg_replace('/^\xEF\xBB\xBF/', '', (string) $col)), $header);
+        $scoreKeys = ['MAT', 'IPA', 'BIND', 'BING', 'RIASEC_R', 'RIASEC_I', 'RIASEC_A', 'RIASEC_S', 'RIASEC_E', 'RIASEC_C'];
+
+        $rowsToInsert = [];
+        while (($row = fgetcsv($handle)) !== false) {
+            if (count($row) !== count($normalizedHeader)) {
+                continue;
+            }
+            $assoc = array_combine($normalizedHeader, $row);
+            $name = trim((string) ($assoc['student_name'] ?? $assoc['nama'] ?? ''));
+            $actual = strtoupper(trim((string) ($assoc['actual_major_code'] ?? $assoc['actual_major'] ?? $assoc['jurusan'] ?? '')));
+            if ($name === '' || $actual === '') {
+                continue;
+            }
+
+            $scores = [];
+            foreach ($scoreKeys as $key) {
+                $scores[$key] = isset($assoc[$key]) ? max(0, min(100, (float) $assoc[$key])) : 50.0;
+            }
+
+            $rowsToInsert[] = [
+                'student_name' => $name,
+                'actual_major_code' => $actual,
+                'scores' => $scores,
+            ];
+        }
+        fclose($handle);
+
+        if (empty($rowsToInsert)) {
+            return back()->withErrors(['csv_file' => 'Tidak ada baris valid ditemukan. Pastikan kolom student_name, actual_major_code, dan skor kriteria sesuai.']);
+        }
+
+        if ($request->boolean('replace_existing')) {
+            GroundTruthSample::truncate();
+        }
+
+        foreach ($rowsToInsert as $item) {
+            GroundTruthSample::updateOrCreate(
+                ['student_name' => $item['student_name']],
+                [
+                    'actual_major_code' => $item['actual_major_code'],
+                    'scores' => $item['scores'],
+                ]
+            );
+        }
+
+        return back()->with('success', count($rowsToInsert) . ' sampel ground truth berhasil diimpor.');
+    }
+
+    /**
+     * Hapus satu sampel Ground Truth
+     */
+    public function deleteGroundTruthSample(int $id)
+    {
+        GroundTruthSample::findOrFail($id)->delete();
+
+        return back()->with('success', 'Sampel ground truth berhasil dihapus.');
     }
 }

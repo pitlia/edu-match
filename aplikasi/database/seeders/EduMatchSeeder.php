@@ -3,10 +3,14 @@
 namespace Database\Seeders;
 
 use App\Models\Criterion;
+use App\Models\GroundTruthSample;
 use App\Models\Major;
 use App\Models\MajorCriteriaWeight;
+use App\Models\RiasecQuestion;
+use App\Models\User;
 use App\Services\SmarterSpkService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class EduMatchSeeder extends Seeder
 {
@@ -202,6 +206,110 @@ class EduMatchSeeder extends Seeder
                     ]
                 );
             }
+        }
+
+        // 4. Default Admin / Panitia PPDB Account
+        User::updateOrCreate(
+            ['email' => 'admin@edumatch.sch.id'],
+            [
+                'name' => 'Admin Panitia PPDB',
+                'password' => Hash::make('admin12345'),
+            ]
+        );
+
+        // 5. Bank Butir Instrumen RIASEC (Dinamis di DB)
+        $riasecQuestions = [
+            ['code' => 'q_r1', 'category' => 'RIASEC_R', 'text' => 'Saya senang merakit, memperbaiki, atau mengotak-atik perangkat fisik dan mesin.'],
+            ['code' => 'q_r2', 'category' => 'RIASEC_R', 'text' => 'Saya lebih suka bekerja di luar ruangan atau laboratorium praktik daripada duduk seharian.'],
+            ['code' => 'q_r3', 'category' => 'RIASEC_R', 'text' => 'Saya tertarik mempelajari cara kerja tanaman, tanah, atau alat-alat teknologi budidaya.'],
+            ['code' => 'q_i1', 'category' => 'RIASEC_I', 'text' => 'Saya tertantang memecahkan masalah logika matematika, teka-teki logika, atau algoritma.'],
+            ['code' => 'q_i2', 'category' => 'RIASEC_I', 'text' => 'Saya suka mencari tahu cara kerja program komputer atau menganalisis data empiris.'],
+            ['code' => 'q_i3', 'category' => 'RIASEC_I', 'text' => 'Saya senang mengeksplorasi eksperimen ilmiah dan mencari solusi dari fenomena sains.'],
+            ['code' => 'q_a1', 'category' => 'RIASEC_A', 'text' => 'Saya gemar menggambar, mendesain grafis, atau mengedit foto/video secara kreatif.'],
+            ['code' => 'q_a2', 'category' => 'RIASEC_A', 'text' => 'Saya peka terhadap keindahan estetika, keserasian warna, dan gaya berpakaian/busana.'],
+            ['code' => 'q_a3', 'category' => 'RIASEC_A', 'text' => 'Saya menyukai kebebasan berekspresi secara visual tanpa terikat aturan yang monoton.'],
+            ['code' => 'q_s1', 'category' => 'RIASEC_S', 'text' => 'Saya merasa nyaman berdiskusi, membantu orang lain, dan bekerja sama dalam kelompok.'],
+            ['code' => 'q_s2', 'category' => 'RIASEC_S', 'text' => 'Saya senang mengajari teman yang kesulitan memahami suatu topik pelajaran.'],
+            ['code' => 'q_e1', 'category' => 'RIASEC_E', 'text' => 'Saya tertarik merintis bisnis, menjual produk, atau mempromosikan ide ke orang lain.'],
+            ['code' => 'q_e2', 'category' => 'RIASEC_E', 'text' => 'Saya percaya diri memimpin suatu regu atau kelompok dalam menyelesaikan proyek.'],
+            ['code' => 'q_c1', 'category' => 'RIASEC_C', 'text' => 'Saya teliti memeriksa detail kecil, ukuran presisi, dan kesalahan dalam pekerjaan.'],
+            ['code' => 'q_c2', 'category' => 'RIASEC_C', 'text' => 'Saya menyukai pekerjaan yang tertata rapi, sistematis, dan mengikuti panduan baku.'],
+        ];
+
+        foreach ($riasecQuestions as $index => $q) {
+            RiasecQuestion::updateOrCreate(
+                ['code' => $q['code']],
+                [
+                    'category' => $q['category'],
+                    'text' => $q['text'],
+                    'sort_order' => $index + 1,
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        // 6. Dataset Ground Truth Awal (10 Sampel Historis di DB)
+        $groundTruthSamples = [
+            [
+                'student_name' => 'Ahmad Fauzi',
+                'actual_major_code' => 'RPL',
+                'scores' => ['MAT' => 92, 'IPA' => 84, 'BIND' => 78, 'BING' => 85, 'RIASEC_R' => 45, 'RIASEC_I' => 95, 'RIASEC_A' => 50, 'RIASEC_S' => 55, 'RIASEC_E' => 60, 'RIASEC_C' => 88],
+            ],
+            [
+                'student_name' => 'Citra Kirana',
+                'actual_major_code' => 'DKV',
+                'scores' => ['MAT' => 65, 'IPA' => 60, 'BIND' => 85, 'BING' => 88, 'RIASEC_R' => 40, 'RIASEC_I' => 70, 'RIASEC_A' => 96, 'RIASEC_S' => 75, 'RIASEC_E' => 65, 'RIASEC_C' => 70],
+            ],
+            [
+                'student_name' => 'Dewi Lestari',
+                'actual_major_code' => 'TB',
+                'scores' => ['MAT' => 60, 'IPA' => 55, 'BIND' => 80, 'BING' => 70, 'RIASEC_R' => 75, 'RIASEC_I' => 50, 'RIASEC_A' => 92, 'RIASEC_S' => 65, 'RIASEC_E' => 85, 'RIASEC_C' => 90],
+            ],
+            [
+                'student_name' => 'Bambang Supriyanto',
+                'actual_major_code' => 'ATPH',
+                'scores' => ['MAT' => 70, 'IPA' => 88, 'BIND' => 72, 'BING' => 65, 'RIASEC_R' => 94, 'RIASEC_I' => 80, 'RIASEC_A' => 40, 'RIASEC_S' => 60, 'RIASEC_E' => 75, 'RIASEC_C' => 78],
+            ],
+            [
+                'student_name' => 'Eko Prasetyo',
+                'actual_major_code' => 'RPL',
+                'scores' => ['MAT' => 88, 'IPA' => 80, 'BIND' => 74, 'BING' => 82, 'RIASEC_R' => 50, 'RIASEC_I' => 90, 'RIASEC_A' => 60, 'RIASEC_S' => 50, 'RIASEC_E' => 55, 'RIASEC_C' => 85],
+            ],
+            [
+                'student_name' => 'Fani Anggraini',
+                'actual_major_code' => 'DKV',
+                'scores' => ['MAT' => 70, 'IPA' => 65, 'BIND' => 82, 'BING' => 85, 'RIASEC_R' => 45, 'RIASEC_I' => 65, 'RIASEC_A' => 94, 'RIASEC_S' => 70, 'RIASEC_E' => 60, 'RIASEC_C' => 72],
+            ],
+            [
+                'student_name' => 'Gita Maharani',
+                'actual_major_code' => 'TB',
+                'scores' => ['MAT' => 58, 'IPA' => 62, 'BIND' => 76, 'BING' => 74, 'RIASEC_R' => 70, 'RIASEC_I' => 55, 'RIASEC_A' => 90, 'RIASEC_S' => 60, 'RIASEC_E' => 82, 'RIASEC_C' => 88],
+            ],
+            [
+                'student_name' => 'Hadi Sucipto',
+                'actual_major_code' => 'ATPH',
+                'scores' => ['MAT' => 68, 'IPA' => 90, 'BIND' => 70, 'BING' => 60, 'RIASEC_R' => 92, 'RIASEC_I' => 85, 'RIASEC_A' => 42, 'RIASEC_S' => 58, 'RIASEC_E' => 70, 'RIASEC_C' => 80],
+            ],
+            [
+                'student_name' => 'Intan Permata',
+                'actual_major_code' => 'RPL',
+                'scores' => ['MAT' => 95, 'IPA' => 86, 'BIND' => 80, 'BING' => 90, 'RIASEC_R' => 40, 'RIASEC_I' => 94, 'RIASEC_A' => 55, 'RIASEC_S' => 60, 'RIASEC_E' => 50, 'RIASEC_C' => 92],
+            ],
+            [
+                'student_name' => 'Joko Widodo',
+                'actual_major_code' => 'ATPH',
+                'scores' => ['MAT' => 65, 'IPA' => 85, 'BIND' => 75, 'BING' => 62, 'RIASEC_R' => 90, 'RIASEC_I' => 78, 'RIASEC_A' => 45, 'RIASEC_S' => 65, 'RIASEC_E' => 80, 'RIASEC_C' => 75],
+            ],
+        ];
+
+        foreach ($groundTruthSamples as $sample) {
+            GroundTruthSample::updateOrCreate(
+                ['student_name' => $sample['student_name']],
+                [
+                    'actual_major_code' => $sample['actual_major_code'],
+                    'scores' => $sample['scores'],
+                ]
+            );
         }
     }
 }
