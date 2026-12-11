@@ -92,12 +92,20 @@ export default function Register({ assessment, majors = [], selectedMajorId = nu
                                     id="nisn"
                                     type="text"
                                     required
+                                    aria-invalid={Boolean(errors.nisn)}
+                                    aria-describedby={errors.nisn ? 'nisn_error' : undefined}
                                     value={data.nisn}
                                     onChange={(e) => setData('nisn', e.target.value)}
-                                    className="w-full min-h-[44px] bg-white border border-[#D1D5DB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#9CA3AF] focus:border-[#144E5A]"
+                                    className={`w-full min-h-[44px] bg-white border rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#9CA3AF] focus:border-[#144E5A] ${
+                                        errors.nisn ? 'border-rose-600' : 'border-[#D1D5DB]'
+                                    }`}
                                     placeholder="10 digit NISN"
                                 />
-                                {errors.nisn && <p className="text-rose-700 text-xs mt-1">{errors.nisn}</p>}
+                                {errors.nisn && (
+                                    <p id="nisn_error" role="alert" className="text-rose-700 text-xs mt-1.5 font-medium">
+                                        {errors.nisn}
+                                    </p>
+                                )}
                             </div>
 
                             <div>

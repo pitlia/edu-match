@@ -101,4 +101,31 @@ class EduMatchFlowTest extends TestCase
         $this->assertNotNull($registration->documents['kartu_keluarga']['path'] ?? null);
         Storage::disk('public')->assertExists($registration->documents['kartu_keluarga']['path']);
     }
+
+    public function test_duplicate_nisn_registration_is_rejected(): void
+    {
+        $major = Major::firstOrFail();
+        $initialEnrolled = $major->enrolled_count;
+
+        $payload = [
+            'full_name' => 'Siti Aisyah',
+            'nisn' => '0011223344',
+            'phone' => '081300001111',
+            'origin_school' => 'SMPN 2 Karanganyar',
+            'first_choice_major_id' => $major->id,
+        ];
+
+        $this->post('/pendaftaran', $payload)->assertStatus(302);
+
+        $duplicateResponse = $this->from('/pendaftaran')->post('/pendaftaran', [
+            ...$payload,
+            'full_name' => 'Siti Aisyah Duplikat',
+            'nisn' => ' 0011223344 ',
+        ]);
+
+        $duplicateResponse->assertRedirect('/pendaftaran');
+        $duplicateResponse->assertSessionHasErrors('nisn');
+        $this->assertDatabaseCount('registrations', 1);
+        $this->assertEquals($initialEnrolled + 1, $major->fresh()->enrolled_count);
+    }
 }

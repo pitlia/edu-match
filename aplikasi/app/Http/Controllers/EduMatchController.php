@@ -190,10 +190,14 @@ class EduMatchController extends Controller
      */
     public function storeRegistration(Request $request)
     {
+        $request->merge([
+            'nisn' => trim((string) $request->input('nisn')),
+        ]);
+
         $validated = $request->validate([
             'assessment_id' => 'nullable|exists:assessments,id',
             'full_name' => 'required|string|max:100',
-            'nisn' => 'required|string|max:20',
+            'nisn' => 'required|string|max:20|unique:registrations,nisn',
             'email' => 'nullable|email|max:100',
             'phone' => 'required|string|max:20',
             'origin_school' => 'required|string|max:100',
@@ -204,6 +208,8 @@ class EduMatchController extends Controller
             'ijazah_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
             'pasfoto_file' => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
             'notes' => 'nullable|string',
+        ], [
+            'nisn.unique' => 'NISN ini sudah terdaftar sebelumnya. Satu siswa hanya dapat mendaftar satu kali.',
         ]);
 
         $regNumber = 'PPDB-' . date('Y') . '-' . strtoupper(Str::random(6));
