@@ -16,7 +16,10 @@ export default function MajorDetailCard({ major }) {
         : 0;
 
     return (
-        <article className="rounded-xl border border-stone-200 bg-white p-6 flex flex-col justify-between">
+        <article
+            id={`major-${major.code}`}
+            className="scroll-mt-24 rounded-2xl border border-[#E5E7EB] bg-white p-6 flex flex-col justify-between"
+        >
             <div>
                 <div className="flex items-start justify-between gap-3 mb-4">
                     <div className="flex items-center gap-3">

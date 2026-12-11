@@ -7,7 +7,7 @@ export default function PrimaryRecommendationCard({ primary, assessmentId }) {
     const isPrimaryFull = primary.is_full;
 
     return (
-        <div className="rounded-xl border border-[#0F4C5C] bg-[#0F4C5C] p-6 sm:p-8 text-white">
+        <div className="rounded-2xl border border-[#144E5A] bg-[#144E5A] p-6 sm:p-8 text-white">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                 <div>
                     <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-white/15 text-white border border-white/25 inline-block mb-3">
@@ -50,7 +50,7 @@ export default function PrimaryRecommendationCard({ primary, assessmentId }) {
 
                 <Link
                     href={`/pendaftaran?assessment_id=${assessmentId}`}
-                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-white text-[#0F4C5C] font-bold text-sm hover:bg-stone-100 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[#FFC542] text-[#111827] font-bold text-sm hover:bg-[#F5B82E] transition-colors"
                 >
                     <UserCheck className="w-4 h-4" aria-hidden="true" />
                     Lanjut Daftar dengan Rekomendasi Ini

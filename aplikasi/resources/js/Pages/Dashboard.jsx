@@ -2,8 +2,6 @@ import React from 'react';
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '../Layouts/AppLayout';
 import HeroSection from '../Components/Dashboard/HeroSection';
-import MajorCard from '../Components/Dashboard/MajorCard';
-import StepTimeline from '../Components/Dashboard/StepTimeline';
 
 export default function Dashboard({ majors = [], stats }) {
     return (
@@ -12,41 +10,54 @@ export default function Dashboard({ majors = [], stats }) {
 
             <HeroSection stats={stats} />
 
-            <section aria-label="Program Keahlian" className="mb-12">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-6 gap-3">
-                    <div>
-                        <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
-                            Program Keahlian Tersedia
+            <section aria-label="Program keahlian" className="pb-6">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-start">
+                    <div className="lg:col-span-4">
+                        <h2 className="text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-[#111827]">
+                            Program keahlian
                         </h2>
-                        <p className="text-stone-600 text-sm mt-1">
-                            Setiap jurusan memiliki urutan prioritas kriteria dan bobot ROC independen.
+                        <p className="hidden sm:block text-sm text-[#6B7280] mt-2.5 leading-relaxed max-w-xs">
+                            Setiap jurusan punya urutan prioritas kriteria dan bobot ROC sendiri.
                         </p>
                     </div>
-                    <Link
-                        href="/katalog-jurusan"
-                        className="text-sm font-semibold text-[#0F4C5C] hover:text-[#0B3B48] underline underline-offset-4"
-                    >
-                        Lihat detail fasilitas &amp; prospek karir
-                    </Link>
+
+                    <div className="lg:col-span-8">
+                        {majors.length === 0 ? (
+                            <div className="border-t border-[#E5E7EB] py-8">
+                                <p className="text-sm font-semibold text-[#111827]">
+                                    Belum ada data program keahlian.
+                                </p>
+                                <p className="text-xs text-[#6B7280] mt-1">
+                                    Jalankan seeder database (EduMatchSeeder) untuk memuat daftar jurusan.
+                                </p>
+                            </div>
+                        ) : (
+                            <ul className="border-t border-[#E5E7EB] divide-y divide-[#E5E7EB]">
+                                {majors.map((major) => (
+                                    <li key={major.id}>
+                                        <Link
+                                            href={`/katalog-jurusan#major-${major.code}`}
+                                            className="flex items-center justify-between gap-4 py-5 sm:py-6 group"
+                                        >
+                                            <div className="flex items-baseline gap-4 sm:gap-8 min-w-0">
+                                                <span className="w-16 sm:w-20 shrink-0 text-lg sm:text-xl font-extrabold text-[#144E5A] tabular-nums">
+                                                    {major.code}
+                                                </span>
+                                                <span className="text-sm sm:text-base font-medium text-[#111827] group-hover:text-[#144E5A] transition-colors">
+                                                    {major.name}
+                                                </span>
+                                            </div>
+                                            <span className="hidden sm:inline text-xs font-semibold text-[#111827] group-hover:text-[#144E5A] transition-colors shrink-0">
+                                                Lihat jurusan
+                                            </span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </div>
                 </div>
-
-                {majors.length === 0 ? (
-                    <div className="rounded-xl border border-stone-200 bg-white p-8 text-center">
-                        <p className="text-sm font-semibold text-stone-900">Belum ada data program keahlian.</p>
-                        <p className="text-xs text-stone-600 mt-1">
-                            Jalankan seeder database (EduMatchSeeder) untuk memuat daftar jurusan dan bobot kriteria.
-                        </p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                        {majors.map((major) => (
-                            <MajorCard key={major.id} major={major} />
-                        ))}
-                    </div>
-                )}
             </section>
-
-            <StepTimeline />
         </AppLayout>
     );
 }

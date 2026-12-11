@@ -8,16 +8,22 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
-    --color-brand: #0f4c5c;
-    --color-brand-dark: #0b3b48;
-    --color-brand-soft: #eef6f8;
-    --color-paper: #faf9f6;
+    --color-brand: #144e5a;
+    --color-brand-dark: #0f3d47;
+    --color-brand-soft: #eef5f7;
+    --color-accent: #ffc542;
+    --color-accent-dark: #f5b82e;
+    --color-paper: #ffffff;
 }
 
 @layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
     body {
         background-color: var(--color-paper);
-        color: #1c1917;
+        color: #111827;
     }
 
     a[href],
@@ -40,12 +46,16 @@
     }
 
     :is(a, button, input, select, textarea, [tabindex]):focus-visible {
-        outline: 2px solid #0f4c5c;
+        outline: 2px solid #144e5a;
         outline-offset: 2px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
     *,
     *::before,
     *::after {
