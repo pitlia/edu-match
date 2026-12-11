@@ -22,7 +22,7 @@ class EduMatchSeeder extends Seeder
                 'name' => 'Rekayasa Perangkat Lunak',
                 'description' => 'Fokus pada pengembangan aplikasi web, mobile, sistem komputasi awan, dan rekayasa kecerdasan buatan terapan.',
                 'quota' => 72,
-                'enrolled_count' => 48,
+                'enrolled_count' => 0,
                 'badge_color' => 'indigo',
                 'icon' => 'Code2',
                 'facilities' => [
@@ -43,7 +43,7 @@ class EduMatchSeeder extends Seeder
                 'name' => 'Desain Komunikasi Visual (Multimedia)',
                 'description' => 'Mempelajari perancangan identitas visual, ilustrasi digital, videografi, motion graphics, dan UI/UX interaktif.',
                 'quota' => 72,
-                'enrolled_count' => 65,
+                'enrolled_count' => 0,
                 'badge_color' => 'purple',
                 'icon' => 'Palette',
                 'facilities' => [
@@ -64,7 +64,7 @@ class EduMatchSeeder extends Seeder
                 'name' => 'Tata Busana (Fashion Design)',
                 'description' => 'Menghasilkan perancang busana profesional, penguasaan pola digital, teknik draping, tekstil, dan industri busana siap pakai.',
                 'quota' => 36,
-                'enrolled_count' => 20,
+                'enrolled_count' => 0,
                 'badge_color' => 'rose',
                 'icon' => 'Scissors',
                 'facilities' => [
@@ -85,7 +85,7 @@ class EduMatchSeeder extends Seeder
                 'name' => 'Agribisnis Tanaman Perkebunan & Hortikultura',
                 'description' => 'Teknologi pertanian modern, smart farming berbasis IoT, budidaya hidroponik, bioteknologi tanaman, dan agribisnis komoditas bernilai tinggi.',
                 'quota' => 36,
-                'enrolled_count' => 14,
+                'enrolled_count' => 0,
                 'badge_color' => 'emerald',
                 'icon' => 'Leaf',
                 'facilities' => [
