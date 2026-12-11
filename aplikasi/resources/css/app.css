@@ -65,3 +65,17 @@
         scroll-behavior: auto !important;
     }
 }
+
+@page {
+    size: auto;
+    margin: 0;
+}
+
+@media print {
+    body {
+        padding: 14mm 16mm;
+        background-color: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
