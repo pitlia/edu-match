@@ -2,9 +2,9 @@ import React from 'react';
 import { Head, useForm, Link } from '@inertiajs/react';
 import AppLayout from '../Layouts/AppLayout';
 
-export default function Register({ assessment, majors = [] }) {
-    const recommendedMajorId = assessment?.recommended_major_id || (majors[0]?.id ?? '');
-    const alternativeMajorId = assessment?.alternative_major_id || (majors[1]?.id ?? '');
+export default function Register({ assessment, majors = [], selectedMajorId = null }) {
+    const recommendedMajorId = selectedMajorId || assessment?.recommended_major_id || (majors[0]?.id ?? '');
+    const alternativeMajorId = assessment?.alternative_major_id || (majors.find((m) => m.id !== recommendedMajorId)?.id ?? '');
 
     const { data, setData, post, processing, errors } = useForm({
         assessment_id: assessment?.id || '',

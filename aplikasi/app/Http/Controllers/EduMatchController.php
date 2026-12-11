@@ -174,12 +174,14 @@ class EduMatchController extends Controller
     public function registerForm(Request $request): Response
     {
         $assessmentId = $request->query('assessment_id');
+        $selectedMajorId = $request->query('major_id');
         $assessment = $assessmentId ? Assessment::find($assessmentId) : null;
         $majors = Major::all();
 
         return Inertia::render('Register', [
             'assessment' => $assessment,
             'majors' => $majors,
+            'selectedMajorId' => $selectedMajorId ? (int) $selectedMajorId : null,
         ]);
     }
 
