@@ -52,10 +52,10 @@ export default function MajorRankingList({ ranking }) {
                             {/* Progress Bar */}
                             <div className="h-2.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
                                 <div
-                                    className={`h-full rounded-full transition-all duration-700 ${
+                                    className={`h-full rounded-full transition-all duration-500 ${
                                         isFirst
-                                            ? 'bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500'
-                                            : 'bg-slate-400'
+                                            ? 'bg-[#0F4C5C]'
+                                            : 'bg-stone-400'
                                     }`}
                                     style={{ width: `${item.percentage}%` }}
                                 />

@@ -215,10 +215,21 @@ class EduMatchController extends Controller
             'first_choice_major_id' => 'required|exists:majors,id',
             'second_choice_major_id' => 'nullable|exists:majors,id',
             'documents' => 'nullable|array',
+            'kk_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'ijazah_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'pasfoto_file' => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
             'notes' => 'nullable|string',
         ]);
 
         $regNumber = 'PPDB-' . date('Y') . '-' . strtoupper(Str::random(6));
+
+        $storedDocuments = $validated['documents'] ?? [];
+        foreach (['kk_file' => 'kartu_keluarga', 'ijazah_file' => 'ijazah_skl', 'pasfoto_file' => 'pasfoto'] as $inputKey => $docKey) {
+            if ($request->hasFile($inputKey)) {
+                $file = $request->file($inputKey);
+                $storedDocuments[$docKey] = $file->getClientOriginalName();
+            }
+        }
 
         $registration = Registration::create([
             'registration_number' => $regNumber,
@@ -230,11 +241,7 @@ class EduMatchController extends Controller
             'origin_school' => $validated['origin_school'],
             'first_choice_major_id' => $validated['first_choice_major_id'],
             'second_choice_major_id' => $validated['second_choice_major_id'] ?? null,
-            'documents' => $validated['documents'] ?? [
-                'kartu_keluarga' => 'kk_uploaded_mock.pdf',
-                'ijazah_skl' => 'skl_uploaded_mock.pdf',
-                'pasfoto' => 'pasfoto_3x4.jpg',
-            ],
+            'documents' => !empty($storedDocuments) ? $storedDocuments : null,
             'notes' => $validated['notes'] ?? null,
             'status' => 'submitted',
         ]);
@@ -326,6 +333,8 @@ class EduMatchController extends Controller
 
         $evaluatedSamples = [];
         $correctPredictions = 0;
+        $spearmanScores = [];
+        $stableTopChoiceCount = 0;
 
         foreach ($groundTruthSamples as $sample) {
             $eval = $this->spkService->evaluate($sample['scores']);
@@ -333,6 +342,28 @@ class EduMatchController extends Controller
             $isMatch = ($predictedMajor === $sample['actual_major']);
             if ($isMatch) {
                 $correctPredictions++;
+            }
+
+            // Uji sensitivitas nyata: perturbasi skor ±5% lalu ukur korelasi Spearman & kestabilan peringkat #1
+            $perturbedScores = [];
+            foreach ($sample['scores'] as $code => $score) {
+                $delta = str_starts_with($code, 'RIASEC_') ? 0.95 : 1.05;
+                $perturbedScores[$code] = min(100, max(0, round($score * $delta, 2)));
+            }
+            $perturbedEval = $this->spkService->evaluate($perturbedScores);
+
+            $baseRanks = [];
+            foreach ($eval['ranking'] as $item) {
+                $baseRanks[$item['code']] = $item['rank'];
+            }
+            $perturbedRanks = [];
+            foreach ($perturbedEval['ranking'] as $item) {
+                $perturbedRanks[$item['code']] = $item['rank'];
+            }
+
+            $spearmanScores[] = $this->spkService->calculateSpearman($baseRanks, $perturbedRanks);
+            if (($perturbedEval['primary_recommendation']['code'] ?? null) === $predictedMajor) {
+                $stableTopChoiceCount++;
             }
 
             $evaluatedSamples[] = [
@@ -347,6 +378,12 @@ class EduMatchController extends Controller
 
         $total = count($groundTruthSamples);
         $accuracy = $total > 0 ? round(($correctPredictions / $total) * 100, 2) : 0;
+        $spearmanAvg = count($spearmanScores) > 0
+            ? round(array_sum($spearmanScores) / count($spearmanScores), 4)
+            : 0;
+        $rankReversalResist = $total > 0
+            ? round(($stableTopChoiceCount / $total) * 100, 2)
+            : 0;
 
         return Inertia::render('Simulation', [
             'majors' => $majors,
@@ -356,7 +393,8 @@ class EduMatchController extends Controller
                 'total_samples' => $total,
                 'correct_predictions' => $correctPredictions,
                 'accuracy' => $accuracy,
-                'spearman_avg' => 0.92, // Rata-rata korelasi stabilitas
+                'spearman_avg' => $spearmanAvg,
+                'rank_reversal_resist' => $rankReversalResist,
             ],
         ]);
     }

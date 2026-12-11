@@ -1,62 +1,65 @@
 import React from 'react';
 import { Link } from '@inertiajs/react';
-import { Sparkles, Compass, ArrowRight } from 'lucide-react';
 
 export default function HeroSection({ stats }) {
     return (
-        <section aria-label="Hero Section" className="relative rounded-3xl overflow-hidden border border-indigo-100 bg-gradient-to-br from-indigo-50/70 via-white to-purple-50/40 p-8 sm:p-12 mb-12 shadow-md shadow-indigo-100/50">
-            <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-indigo-200/30 blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-96 h-96 rounded-full bg-pink-200/20 blur-3xl pointer-events-none" />
+        <section
+            aria-label="Ringkasan PPDB dan Tes Penjurusan"
+            className="rounded-xl border border-stone-200 bg-white p-6 sm:p-10 mb-12"
+        >
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+                <div className="lg:col-span-8">
+                    <p className="text-xs font-semibold text-[#0F4C5C] mb-3">
+                        Sistem Pendukung Keputusan Penjurusan SMK
+                    </p>
+                    <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight text-stone-900 leading-[1.15] mb-4">
+                        Pemetaan Jurusan SMK Berbasis Nilai Akademik &amp; Minat RIASEC
+                    </h1>
 
-            <div className="relative z-10 max-w-3xl">
+                    <p className="text-stone-600 text-sm sm:text-base mb-7 leading-relaxed max-w-2xl">
+                        EduMatch menghitung kecocokan calon siswa terhadap 4 program keahlian menggunakan metode SMARTER dengan pembobotan Rank Order Centroid (ROC) multi-profil serta validasi sisa kuota PPDB.
+                    </p>
 
-                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-tight mb-4">
-                    Temukan Jurusan Impianmu dengan{' '}
-                    <span className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
-                        Akurasi SPK SMARTER
-                    </span>
-                </h1>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Link
+                            href="/tes-penjurusan"
+                            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg font-semibold text-sm bg-[#0F4C5C] hover:bg-[#0B3B48] active:bg-[#082C36] text-white transition-colors"
+                        >
+                            Mulai Tes Penjurusan
+                        </Link>
 
-                <p className="text-slate-600 text-base sm:text-lg mb-8 leading-relaxed">
-                    EduMatch memadukan riwayat nilai akademik dengan model psikometrik minat-bakat RIASEC. Menggunakan pembobotan kurva ROC adaptif per jurusan guna menghasilkan rekomendasi yang objektif, transparan, dan adil.
-                </p>
-
-                <div className="flex flex-wrap items-center gap-4">
-                    <Link
-                        href="/tes-penjurusan"
-                        className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-semibold text-sm bg-gradient-to-r from-indigo-600 via-violet-600 to-pink-600 text-white shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all"
-                    >
-                        <Compass className="w-5 h-5" />
-                        Mulai Tes Penjurusan Sekarang
-                        <ArrowRight className="w-4 h-4 ml-1" />
-                    </Link>
-
-                    <Link
-                        href="/katalog-jurusan"
-                        className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs transition-all"
-                    >
-                        Lihat Katalog 4 Jurusan
-                    </Link>
+                        <Link
+                            href="/katalog-jurusan"
+                            className="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-lg font-semibold text-sm bg-white hover:bg-stone-100 text-stone-800 border border-stone-300 transition-colors"
+                        >
+                            Lihat Katalog Jurusan
+                        </Link>
+                    </div>
                 </div>
-            </div>
 
-            {/* Live Stats Bar */}
-            <div className="mt-10 pt-8 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-6">
-                <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/80 shadow-2xs">
-                    <div className="text-2xl sm:text-3xl font-extrabold text-slate-900">{stats.total_quota}</div>
-                    <div className="text-xs text-slate-500 mt-0.5">Total Kuota Pagu</div>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/80 shadow-2xs">
-                    <div className="text-2xl sm:text-3xl font-extrabold text-indigo-600">{stats.total_enrolled}</div>
-                    <div className="text-xs text-slate-500 mt-0.5">Siswa Terdaftar</div>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/80 shadow-2xs">
-                    <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600">{stats.remaining_quota}</div>
-                    <div className="text-xs text-slate-500 mt-0.5">Sisa Kursi Tersedia</div>
-                </div>
-                <div className="p-4 rounded-2xl bg-white/80 border border-slate-200/80 shadow-2xs">
-                    <div className="text-2xl sm:text-3xl font-extrabold text-pink-600">{stats.assessments_count}+</div>
-                    <div className="text-xs text-slate-500 mt-0.5">Tes Selesai Dihitung</div>
+                {/* Ringkasan Kuota & Aktivitas PPDB */}
+                <div className="lg:col-span-4 rounded-xl border border-stone-200 bg-[#FAF9F6] p-5">
+                    <h2 className="text-xs font-semibold text-stone-700 pb-3 border-b border-stone-200">
+                        Status Kuota PPDB Saat Ini
+                    </h2>
+                    <dl className="divide-y divide-stone-200 text-sm">
+                        <div className="py-3 flex items-baseline justify-between gap-4">
+                            <dt className="text-stone-600">Total Pagu Kuota</dt>
+                            <dd className="text-xl font-bold text-stone-900 tabular-nums">{stats.total_quota}</dd>
+                        </div>
+                        <div className="py-3 flex items-baseline justify-between gap-4">
+                            <dt className="text-stone-600">Siswa Terdaftar</dt>
+                            <dd className="text-xl font-bold text-[#0F4C5C] tabular-nums">{stats.total_enrolled}</dd>
+                        </div>
+                        <div className="py-3 flex items-baseline justify-between gap-4">
+                            <dt className="text-stone-600">Sisa Kursi Tersedia</dt>
+                            <dd className="text-xl font-bold text-emerald-700 tabular-nums">{stats.remaining_quota}</dd>
+                        </div>
+                        <div className="pt-3 flex items-baseline justify-between gap-4">
+                            <dt className="text-stone-600">Tes Selesai Dihitung</dt>
+                            <dd className="text-xl font-bold text-stone-900 tabular-nums">{stats.assessments_count}</dd>
+                        </div>
+                    </dl>
                 </div>
             </div>
         </section>
