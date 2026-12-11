@@ -5,7 +5,6 @@ import ProfilePresetSelector from '../Components/Assessment/ProfilePresetSelecto
 import StudentInfoStep from '../Components/Assessment/StudentInfoStep';
 import AcademicScoresStep from '../Components/Assessment/AcademicScoresStep';
 import RiasecQuizStep from '../Components/Assessment/RiasecQuizStep';
-import { Compass } from 'lucide-react';
 
 export default function Assessment({ criteria, majors, riasecQuestions }) {
     const [step, setStep] = useState(1);
@@ -18,7 +17,7 @@ export default function Assessment({ criteria, majors, riasecQuestions }) {
         };
     });
 
-    const { data, setData, post, processing, errors } = useForm({
+    const { data, setData, post, processing, errors, setError, clearErrors } = useForm({
         student_name: '',
         student_nisn: '',
         phone: '',
@@ -50,6 +49,7 @@ export default function Assessment({ criteria, majors, riasecQuestions }) {
     };
 
     const loadSampleProfile = (type) => {
+        clearErrors('student_name');
         const baseRiasec = { ...data.riasec_answers };
 
         if (type === 'rpl') {
@@ -159,6 +159,23 @@ export default function Assessment({ criteria, majors, riasecQuestions }) {
         }
     };
 
+    const validateStudentInfo = () => {
+        if (!data.student_name.trim()) {
+            setError('student_name', 'Silakan isi nama lengkap terlebih dahulu.');
+            document.getElementById('student_name')?.focus();
+            return false;
+        }
+        clearErrors('student_name');
+        return true;
+    };
+
+    const handleStepChange = (targetStep) => {
+        if (step === 1 && targetStep > 1 && !validateStudentInfo()) {
+            return;
+        }
+        setStep(targetStep);
+    };
+
     const handleSubmit = (e) => {
         e.preventDefault();
         post('/tes-penjurusan');
@@ -192,7 +209,7 @@ export default function Assessment({ criteria, majors, riasecQuestions }) {
                         <button
                             key={tab.stepNum}
                             type="button"
-                            onClick={() => setStep(tab.stepNum)}
+                            onClick={() => handleStepChange(tab.stepNum)}
                             className={`pb-3 text-sm whitespace-nowrap border-b-2 transition-colors ${
                                 step === tab.stepNum
                                     ? 'border-[#144E5A] text-[#111827] font-semibold'
@@ -211,12 +228,11 @@ export default function Assessment({ criteria, majors, riasecQuestions }) {
                             data={data}
                             setData={setData}
                             errors={errors}
+                            clearErrors={clearErrors}
                             onNext={() => {
-                                if (!data.student_name.trim()) {
-                                    alert('Silakan isi Nama Lengkap terlebih dahulu.');
-                                    return;
+                                if (validateStudentInfo()) {
+                                    setStep(2);
                                 }
-                                setStep(2);
                             }}
                         />
                     )}

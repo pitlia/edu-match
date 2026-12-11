@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function StudentInfoStep({ data, setData, errors, onNext }) {
+export default function StudentInfoStep({ data, setData, errors, clearErrors, onNext }) {
     return (
         <div className="space-y-6">
             <div>
@@ -19,13 +19,24 @@ export default function StudentInfoStep({ data, setData, errors, onNext }) {
                         id="student_name"
                         type="text"
                         required
+                        aria-invalid={Boolean(errors.student_name)}
+                        aria-describedby={errors.student_name ? 'student_name_error' : undefined}
                         placeholder="Nama lengkap sesuai rapor"
                         value={data.student_name}
-                        onChange={(e) => setData('student_name', e.target.value)}
-                        className="w-full min-h-[44px] bg-white border border-[#D1D5DB] rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#9CA3AF] focus:border-[#144E5A] transition-colors"
+                        onChange={(e) => {
+                            setData('student_name', e.target.value);
+                            if (errors.student_name && e.target.value.trim()) {
+                                clearErrors?.('student_name');
+                            }
+                        }}
+                        className={`w-full min-h-[44px] bg-white border rounded-lg px-3.5 py-2.5 text-sm text-[#111827] placeholder-[#9CA3AF] focus:border-[#144E5A] transition-colors ${
+                            errors.student_name ? 'border-rose-600' : 'border-[#D1D5DB]'
+                        }`}
                     />
                     {errors.student_name && (
-                        <p className="text-rose-700 text-xs mt-1">{errors.student_name}</p>
+                        <p id="student_name_error" role="alert" className="text-rose-700 text-xs mt-1.5 font-medium">
+                            {errors.student_name}
+                        </p>
                     )}
                 </div>
 
