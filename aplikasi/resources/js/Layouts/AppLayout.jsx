@@ -1,6 +1,6 @@
 import React from 'react';
 import { usePage } from '@inertiajs/react';
-import { Home, Compass, BookOpen, UserPlus, FlaskConical } from 'lucide-react';
+import { Home, Compass, BookOpen, UserPlus } from 'lucide-react';
 import Header from '../Components/Layout/Header';
 import Footer from '../Components/Layout/Footer';
 
@@ -12,7 +12,6 @@ export default function AppLayout({ children }) {
         { name: 'Tes Penjurusan', href: '/tes-penjurusan', icon: Compass, active: url.startsWith('/tes-penjurusan') },
         { name: 'Katalog Jurusan', href: '/katalog-jurusan', icon: BookOpen, active: url === '/katalog-jurusan' },
         { name: 'Pendaftaran', href: '/pendaftaran', icon: UserPlus, active: url.startsWith('/pendaftaran') },
-        { name: 'Validasi TA', href: '/validasi-ta', icon: FlaskConical, active: url === '/validasi-ta' },
     ];
 
     return (

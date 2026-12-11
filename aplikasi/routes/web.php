@@ -21,11 +21,6 @@ Route::get('/pendaftaran', [EduMatchController::class, 'registerForm'])->name('r
 Route::post('/pendaftaran', [EduMatchController::class, 'storeRegistration'])->name('registration.store');
 Route::get('/pendaftaran/bukti/{number}', [EduMatchController::class, 'registrationProof'])->name('registration.proof');
 
-// Modul Riset & Validasi Empiris TA (Ground Truth & ROC Analysis)
-Route::get('/validasi-ta', [EduMatchController::class, 'simulation'])->name('simulation.lab');
-Route::post('/validasi-ta/import-csv', [EduMatchController::class, 'importGroundTruthCsv'])->name('simulation.import');
-Route::delete('/validasi-ta/samples/{id}', [EduMatchController::class, 'deleteGroundTruthSample'])->name('simulation.delete');
-
 // Autentikasi Admin / Panitia PPDB
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt')->middleware('guest');

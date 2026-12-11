@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Criterion;
-use App\Models\GroundTruthSample;
 use App\Models\Major;
 use App\Models\MajorCriteriaWeight;
 use App\Models\RiasecQuestion;
@@ -244,70 +243,6 @@ class EduMatchSeeder extends Seeder
                     'text' => $q['text'],
                     'sort_order' => $index + 1,
                     'is_active' => true,
-                ]
-            );
-        }
-
-        // 6. Dataset Ground Truth Awal (10 Sampel Historis di DB)
-        $groundTruthSamples = [
-            [
-                'student_name' => 'Ahmad Fauzi',
-                'actual_major_code' => 'RPL',
-                'scores' => ['MAT' => 92, 'IPA' => 84, 'BIND' => 78, 'BING' => 85, 'RIASEC_R' => 45, 'RIASEC_I' => 95, 'RIASEC_A' => 50, 'RIASEC_S' => 55, 'RIASEC_E' => 60, 'RIASEC_C' => 88],
-            ],
-            [
-                'student_name' => 'Citra Kirana',
-                'actual_major_code' => 'DKV',
-                'scores' => ['MAT' => 65, 'IPA' => 60, 'BIND' => 85, 'BING' => 88, 'RIASEC_R' => 40, 'RIASEC_I' => 70, 'RIASEC_A' => 96, 'RIASEC_S' => 75, 'RIASEC_E' => 65, 'RIASEC_C' => 70],
-            ],
-            [
-                'student_name' => 'Dewi Lestari',
-                'actual_major_code' => 'TB',
-                'scores' => ['MAT' => 60, 'IPA' => 55, 'BIND' => 80, 'BING' => 70, 'RIASEC_R' => 75, 'RIASEC_I' => 50, 'RIASEC_A' => 92, 'RIASEC_S' => 65, 'RIASEC_E' => 85, 'RIASEC_C' => 90],
-            ],
-            [
-                'student_name' => 'Bambang Supriyanto',
-                'actual_major_code' => 'ATPH',
-                'scores' => ['MAT' => 70, 'IPA' => 88, 'BIND' => 72, 'BING' => 65, 'RIASEC_R' => 94, 'RIASEC_I' => 80, 'RIASEC_A' => 40, 'RIASEC_S' => 60, 'RIASEC_E' => 75, 'RIASEC_C' => 78],
-            ],
-            [
-                'student_name' => 'Eko Prasetyo',
-                'actual_major_code' => 'RPL',
-                'scores' => ['MAT' => 88, 'IPA' => 80, 'BIND' => 74, 'BING' => 82, 'RIASEC_R' => 50, 'RIASEC_I' => 90, 'RIASEC_A' => 60, 'RIASEC_S' => 50, 'RIASEC_E' => 55, 'RIASEC_C' => 85],
-            ],
-            [
-                'student_name' => 'Fani Anggraini',
-                'actual_major_code' => 'DKV',
-                'scores' => ['MAT' => 70, 'IPA' => 65, 'BIND' => 82, 'BING' => 85, 'RIASEC_R' => 45, 'RIASEC_I' => 65, 'RIASEC_A' => 94, 'RIASEC_S' => 70, 'RIASEC_E' => 60, 'RIASEC_C' => 72],
-            ],
-            [
-                'student_name' => 'Gita Maharani',
-                'actual_major_code' => 'TB',
-                'scores' => ['MAT' => 58, 'IPA' => 62, 'BIND' => 76, 'BING' => 74, 'RIASEC_R' => 70, 'RIASEC_I' => 55, 'RIASEC_A' => 90, 'RIASEC_S' => 60, 'RIASEC_E' => 82, 'RIASEC_C' => 88],
-            ],
-            [
-                'student_name' => 'Hadi Sucipto',
-                'actual_major_code' => 'ATPH',
-                'scores' => ['MAT' => 68, 'IPA' => 90, 'BIND' => 70, 'BING' => 60, 'RIASEC_R' => 92, 'RIASEC_I' => 85, 'RIASEC_A' => 42, 'RIASEC_S' => 58, 'RIASEC_E' => 70, 'RIASEC_C' => 80],
-            ],
-            [
-                'student_name' => 'Intan Permata',
-                'actual_major_code' => 'RPL',
-                'scores' => ['MAT' => 95, 'IPA' => 86, 'BIND' => 80, 'BING' => 90, 'RIASEC_R' => 40, 'RIASEC_I' => 94, 'RIASEC_A' => 55, 'RIASEC_S' => 60, 'RIASEC_E' => 50, 'RIASEC_C' => 92],
-            ],
-            [
-                'student_name' => 'Joko Widodo',
-                'actual_major_code' => 'ATPH',
-                'scores' => ['MAT' => 65, 'IPA' => 85, 'BIND' => 75, 'BING' => 62, 'RIASEC_R' => 90, 'RIASEC_I' => 78, 'RIASEC_A' => 45, 'RIASEC_S' => 65, 'RIASEC_E' => 80, 'RIASEC_C' => 75],
-            ],
-        ];
-
-        foreach ($groundTruthSamples as $sample) {
-            GroundTruthSample::updateOrCreate(
-                ['student_name' => $sample['student_name']],
-                [
-                    'actual_major_code' => $sample['actual_major_code'],
-                    'scores' => $sample['scores'],
                 ]
             );
         }

@@ -17,9 +17,6 @@ export default function Footer() {
                     <Link href="/katalog-jurusan" className="hover:text-[#144E5A] transition-colors">
                         Katalog Jurusan
                     </Link>
-                    <Link href="/validasi-ta" className="hover:text-[#144E5A] transition-colors">
-                        Validasi TA
-                    </Link>
                     <Link
                         href={auth?.user ? '/admin' : '/login'}
                         className="font-semibold text-[#144E5A] hover:underline underline-offset-4"

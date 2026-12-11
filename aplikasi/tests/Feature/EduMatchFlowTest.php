@@ -83,12 +83,6 @@ class EduMatchFlowTest extends TestCase
         ]);
     }
 
-    public function test_simulation_lab_loads_successfully(): void
-    {
-        $response = $this->get('/validasi-ta');
-        $response->assertStatus(200);
-    }
-
     public function test_registration_stores_uploaded_document_physically(): void
     {
         Storage::fake('public');
@@ -108,23 +102,6 @@ class EduMatchFlowTest extends TestCase
         $registration = Registration::where('nisn', '0055667788')->firstOrFail();
         $this->assertNotNull($registration->documents['kartu_keluarga']['path'] ?? null);
         Storage::disk('public')->assertExists($registration->documents['kartu_keluarga']['path']);
-    }
-
-    public function test_ground_truth_csv_import_adds_samples_to_database(): void
-    {
-        $csvContent = "student_name,actual_major_code,MAT,IPA,BIND,BING,RIASEC_R,RIASEC_I,RIASEC_A,RIASEC_S,RIASEC_E,RIASEC_C\n";
-        $csvContent .= "Nadia Putri,DKV,72,66,88,90,40,70,95,75,68,72\n";
-        $csvFile = UploadedFile::fake()->createWithContent('samples.csv', $csvContent);
-
-        $response = $this->post('/validasi-ta/import-csv', [
-            'csv_file' => $csvFile,
-        ]);
-
-        $response->assertStatus(302);
-        $this->assertDatabaseHas('ground_truth_samples', [
-            'student_name' => 'Nadia Putri',
-            'actual_major_code' => 'DKV',
-        ]);
     }
 
     public function test_admin_routes_require_authentication_and_allow_crud(): void
