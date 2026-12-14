@@ -8,3 +8,19 @@ Thumbs.db
 ~$*
 *.tmp
 *.bak
+
+# Laravel / Aplikasi
+/aplikasi/node_modules/
+/aplikasi/vendor/
+/aplikasi/.env
+/aplikasi/.env.backup
+/aplikasi/.env.production
+/aplikasi/.phpunit.cache/
+/aplikasi/.phpunit.result.cache
+/aplikasi/public/build/
+/aplikasi/public/hot
+/aplikasi/public/storage
+/aplikasi/storage/*.key
+/aplikasi/storage/pail/
+/aplikasi/database/*.sqlite
+/aplikasi/database/*.sqlite-journal
