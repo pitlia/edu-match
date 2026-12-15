@@ -6,6 +6,7 @@ use App\Models\Assessment;
 use App\Models\Criterion;
 use App\Models\Major;
 use App\Models\Registration;
+use App\Models\RiasecQuestion;
 use App\Services\SmarterSpkService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -50,35 +51,17 @@ class EduMatchController extends Controller
         $criteria = Criterion::all();
         $majors = Major::all(['id', 'code', 'name', 'badge_color']);
 
-        // Bank Butir Instrumen RIASEC Terstandar (Holland Model)
-        $riasecQuestions = [
-            // R - Realistic
-            ['id' => 'q_r1', 'category' => 'RIASEC_R', 'text' => 'Saya senang merakit, memperbaiki, atau mengotak-atik perangkat fisik dan mesin.'],
-            ['id' => 'q_r2', 'category' => 'RIASEC_R', 'text' => 'Saya lebih suka bekerja di luar ruangan atau laboratorium praktik daripada duduk seharian.'],
-            ['id' => 'q_r3', 'category' => 'RIASEC_R', 'text' => 'Saya tertarik mempelajari cara kerja tanaman, tanah, atau alat-alat teknologi budidaya.'],
-            
-            // I - Investigative
-            ['id' => 'q_i1', 'category' => 'RIASEC_I', 'text' => 'Saya tertantang memecahkan masalah logika matematika, teka-teki logika, atau algoritma.'],
-            ['id' => 'q_i2', 'category' => 'RIASEC_I', 'text' => 'Saya suka mencari tahu cara kerja program komputer atau menganalisis data empiris.'],
-            ['id' => 'q_i3', 'category' => 'RIASEC_I', 'text' => 'Saya senang mengeksplorasi eksperimen ilmiah dan mencari solusi dari fenomena sains.'],
-
-            // A - Artistic
-            ['id' => 'q_a1', 'category' => 'RIASEC_A', 'text' => 'Saya gemar menggambar, mendesain grafis, atau mengedit foto/video secara kreatif.'],
-            ['id' => 'q_a2', 'category' => 'RIASEC_A', 'text' => 'Saya peka terhadap keindahan estetika, keserasian warna, dan gaya berpakaian/busana.'],
-            ['id' => 'q_a3', 'category' => 'RIASEC_A', 'text' => 'Saya menyukai kebebasan berekspresi secara visual tanpa terikat aturan yang monoton.'],
-
-            // S - Social
-            ['id' => 'q_s1', 'category' => 'RIASEC_S', 'text' => 'Saya merasa nyaman berdiskusi, membantu orang lain, dan bekerja sama dalam kelompok.'],
-            ['id' => 'q_s2', 'category' => 'RIASEC_S', 'text' => 'Saya senang mengajari teman yang kesulitan memahami suatu topik pelajaran.'],
-
-            // E - Enterprising
-            ['id' => 'q_e1', 'category' => 'RIASEC_E', 'text' => 'Saya tertarik merintis bisnis, menjual produk, atau mempromosikan ide ke orang lain.'],
-            ['id' => 'q_e2', 'category' => 'RIASEC_E', 'text' => 'Saya percaya diri memimpin suatu regu atau kelompok dalam menyelesaikan proyek.'],
-
-            // C - Conventional
-            ['id' => 'q_c1', 'category' => 'RIASEC_C', 'text' => 'Saya teliti memeriksa detail kecil, ukuran presisi, dan kesalahan dalam pekerjaan.'],
-            ['id' => 'q_c2', 'category' => 'RIASEC_C', 'text' => 'Saya menyukai pekerjaan yang tertata rapi, sistematis, dan mengikuti panduan baku.'],
-        ];
+        // Bank Butir Instrumen RIASEC Dinamis dari Database
+        $riasecQuestions = RiasecQuestion::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn ($q) => [
+                'id' => $q->code,
+                'category' => $q->category,
+                'text' => $q->text,
+            ])
+            ->values();
 
         return Inertia::render('Assessment', [
             'criteria' => $criteria,
@@ -191,12 +174,14 @@ class EduMatchController extends Controller
     public function registerForm(Request $request): Response
     {
         $assessmentId = $request->query('assessment_id');
+        $selectedMajorId = $request->query('major_id');
         $assessment = $assessmentId ? Assessment::find($assessmentId) : null;
         $majors = Major::all();
 
         return Inertia::render('Register', [
             'assessment' => $assessment,
             'majors' => $majors,
+            'selectedMajorId' => $selectedMajorId ? (int) $selectedMajorId : null,
         ]);
     }
 
@@ -205,20 +190,42 @@ class EduMatchController extends Controller
      */
     public function storeRegistration(Request $request)
     {
+        $request->merge([
+            'nisn' => trim((string) $request->input('nisn')),
+        ]);
+
         $validated = $request->validate([
             'assessment_id' => 'nullable|exists:assessments,id',
             'full_name' => 'required|string|max:100',
-            'nisn' => 'required|string|max:20',
+            'nisn' => 'required|string|max:20|unique:registrations,nisn',
             'email' => 'nullable|email|max:100',
             'phone' => 'required|string|max:20',
             'origin_school' => 'required|string|max:100',
             'first_choice_major_id' => 'required|exists:majors,id',
             'second_choice_major_id' => 'nullable|exists:majors,id',
             'documents' => 'nullable|array',
+            'kk_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'ijazah_file' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'pasfoto_file' => 'nullable|file|mimes:jpg,jpeg,png|max:2048',
             'notes' => 'nullable|string',
+        ], [
+            'nisn.unique' => 'NISN ini sudah terdaftar sebelumnya. Satu siswa hanya dapat mendaftar satu kali.',
         ]);
 
         $regNumber = 'PPDB-' . date('Y') . '-' . strtoupper(Str::random(6));
+
+        $storedDocuments = $validated['documents'] ?? [];
+        foreach (['kk_file' => 'kartu_keluarga', 'ijazah_file' => 'ijazah_skl', 'pasfoto_file' => 'pasfoto'] as $inputKey => $docKey) {
+            if ($request->hasFile($inputKey)) {
+                $file = $request->file($inputKey);
+                $storedPath = $file->store('ppdb-documents', 'public');
+                $storedDocuments[$docKey] = [
+                    'original_name' => $file->getClientOriginalName(),
+                    'path' => $storedPath,
+                    'url' => '/storage/' . $storedPath,
+                ];
+            }
+        }
 
         $registration = Registration::create([
             'registration_number' => $regNumber,
@@ -230,11 +237,7 @@ class EduMatchController extends Controller
             'origin_school' => $validated['origin_school'],
             'first_choice_major_id' => $validated['first_choice_major_id'],
             'second_choice_major_id' => $validated['second_choice_major_id'] ?? null,
-            'documents' => $validated['documents'] ?? [
-                'kartu_keluarga' => 'kk_uploaded_mock.pdf',
-                'ijazah_skl' => 'skl_uploaded_mock.pdf',
-                'pasfoto' => 'pasfoto_3x4.jpg',
-            ],
+            'documents' => !empty($storedDocuments) ? $storedDocuments : null,
             'notes' => $validated['notes'] ?? null,
             'status' => 'submitted',
         ]);
@@ -259,105 +262,6 @@ class EduMatchController extends Controller
 
         return Inertia::render('RegistrationProof', [
             'registration' => $registration,
-        ]);
-    }
-
-    /**
-     * Laboratorium Validasi Ground Truth & Analisis Sensitivitas (Modul Khusus TA)
-     */
-    public function simulation(): Response
-    {
-        $majors = Major::with('criteriaWeights.criterion')->get();
-        $criteria = Criterion::all();
-
-        // Dataset Ground Truth (10 Sampel Siswa Historis dengan Jurusan Riil Aktual)
-        $groundTruthSamples = [
-            [
-                'name' => 'Ahmad Fauzi',
-                'actual_major' => 'RPL',
-                'scores' => ['MAT' => 92, 'IPA' => 84, 'BIND' => 78, 'BING' => 85, 'RIASEC_R' => 45, 'RIASEC_I' => 95, 'RIASEC_A' => 50, 'RIASEC_S' => 55, 'RIASEC_E' => 60, 'RIASEC_C' => 88],
-            ],
-            [
-                'name' => 'Citra Kirana',
-                'actual_major' => 'DKV',
-                'scores' => ['MAT' => 65, 'IPA' => 60, 'BIND' => 85, 'BING' => 88, 'RIASEC_R' => 40, 'RIASEC_I' => 70, 'RIASEC_A' => 96, 'RIASEC_S' => 75, 'RIASEC_E' => 65, 'RIASEC_C' => 70],
-            ],
-            [
-                'name' => 'Dewi Lestari',
-                'actual_major' => 'TB',
-                'scores' => ['MAT' => 60, 'IPA' => 55, 'BIND' => 80, 'BING' => 70, 'RIASEC_R' => 75, 'RIASEC_I' => 50, 'RIASEC_A' => 92, 'RIASEC_S' => 65, 'RIASEC_E' => 85, 'RIASEC_C' => 90],
-            ],
-            [
-                'name' => 'Bambang Supriyanto',
-                'actual_major' => 'ATPH',
-                'scores' => ['MAT' => 70, 'IPA' => 88, 'BIND' => 72, 'BING' => 65, 'RIASEC_R' => 94, 'RIASEC_I' => 80, 'RIASEC_A' => 40, 'RIASEC_S' => 60, 'RIASEC_E' => 75, 'RIASEC_C' => 78],
-            ],
-            [
-                'name' => 'Eko Prasetyo',
-                'actual_major' => 'RPL',
-                'scores' => ['MAT' => 88, 'IPA' => 80, 'BIND' => 74, 'BING' => 82, 'RIASEC_R' => 50, 'RIASEC_I' => 90, 'RIASEC_A' => 60, 'RIASEC_S' => 50, 'RIASEC_E' => 55, 'RIASEC_C' => 85],
-            ],
-            [
-                'name' => 'Fani Anggraini',
-                'actual_major' => 'DKV',
-                'scores' => ['MAT' => 70, 'IPA' => 65, 'BIND' => 82, 'BING' => 85, 'RIASEC_R' => 45, 'RIASEC_I' => 65, 'RIASEC_A' => 94, 'RIASEC_S' => 70, 'RIASEC_E' => 60, 'RIASEC_C' => 72],
-            ],
-            [
-                'name' => 'Gita Maharani',
-                'actual_major' => 'TB',
-                'scores' => ['MAT' => 58, 'IPA' => 62, 'BIND' => 76, 'BING' => 74, 'RIASEC_R' => 70, 'RIASEC_I' => 55, 'RIASEC_A' => 90, 'RIASEC_S' => 60, 'RIASEC_E' => 82, 'RIASEC_C' => 88],
-            ],
-            [
-                'name' => 'Hadi Sucipto',
-                'actual_major' => 'ATPH',
-                'scores' => ['MAT' => 68, 'IPA' => 90, 'BIND' => 70, 'BING' => 60, 'RIASEC_R' => 92, 'RIASEC_I' => 85, 'RIASEC_A' => 42, 'RIASEC_S' => 58, 'RIASEC_E' => 70, 'RIASEC_C' => 80],
-            ],
-            [
-                'name' => 'Intan Permata',
-                'actual_major' => 'RPL',
-                'scores' => ['MAT' => 95, 'IPA' => 86, 'BIND' => 80, 'BING' => 90, 'RIASEC_R' => 40, 'RIASEC_I' => 94, 'RIASEC_A' => 55, 'RIASEC_S' => 60, 'RIASEC_E' => 50, 'RIASEC_C' => 92],
-            ],
-            [
-                'name' => 'Joko Widodo',
-                'actual_major' => 'ATPH',
-                'scores' => ['MAT' => 65, 'IPA' => 85, 'BIND' => 75, 'BING' => 62, 'RIASEC_R' => 90, 'RIASEC_I' => 78, 'RIASEC_A' => 45, 'RIASEC_S' => 65, 'RIASEC_E' => 80, 'RIASEC_C' => 75],
-            ],
-        ];
-
-        $evaluatedSamples = [];
-        $correctPredictions = 0;
-
-        foreach ($groundTruthSamples as $sample) {
-            $eval = $this->spkService->evaluate($sample['scores']);
-            $predictedMajor = $eval['primary_recommendation']['code'] ?? null;
-            $isMatch = ($predictedMajor === $sample['actual_major']);
-            if ($isMatch) {
-                $correctPredictions++;
-            }
-
-            $evaluatedSamples[] = [
-                'name' => $sample['name'],
-                'actual' => $sample['actual_major'],
-                'predicted' => $predictedMajor,
-                'is_match' => $isMatch,
-                'percentage' => $eval['primary_recommendation']['percentage'] ?? 0,
-                'ranking' => $eval['ranking'],
-            ];
-        }
-
-        $total = count($groundTruthSamples);
-        $accuracy = $total > 0 ? round(($correctPredictions / $total) * 100, 2) : 0;
-
-        return Inertia::render('Simulation', [
-            'majors' => $majors,
-            'criteria' => $criteria,
-            'samples' => $evaluatedSamples,
-            'metrics' => [
-                'total_samples' => $total,
-                'correct_predictions' => $correctPredictions,
-                'accuracy' => $accuracy,
-                'spearman_avg' => 0.92, // Rata-rata korelasi stabilitas
-            ],
         ]);
     }
 }

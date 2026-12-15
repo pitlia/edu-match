@@ -1,13 +1,23 @@
 import React from 'react';
-import { GraduationCap } from 'lucide-react';
+import { Link } from '@inertiajs/react';
 
 export default function Footer() {
     return (
-        <footer className="border-t border-slate-200 bg-white py-8 text-xs text-slate-500 mb-14 md:mb-0">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div className="flex items-center justify-center mx-auto gap-2">
-                    <GraduationCap className="w-4 h-4 text-indigo-600" />
-                    <span className="font-semibold text-slate-800">EduMatch</span> &copy; 2026. Sistem Rekomendasi PPDB SMK
+        <footer className="border-t border-[#E5E7EB] bg-white py-6 text-xs text-[#6B7280] print:hidden">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div>
+                    <span className="font-bold text-[#111827]">EduMatch</span> &copy; 2026 &bull; SPK SMARTER &amp; PPDB SMK
+                </div>
+                <div className="flex items-center gap-5">
+                    <Link href="/tes-penjurusan" className="hover:text-[#144E5A] transition-colors">
+                        Tes Penjurusan
+                    </Link>
+                    <Link href="/katalog-jurusan" className="hover:text-[#144E5A] transition-colors">
+                        Katalog Jurusan
+                    </Link>
+                    <Link href="/pendaftaran" className="hover:text-[#144E5A] transition-colors">
+                        Pendaftaran
+                    </Link>
                 </div>
             </div>
         </footer>

@@ -1,63 +1,56 @@
 import React from 'react';
-import { BarChart3 } from 'lucide-react';
+import { Link } from '@inertiajs/react';
 
-export default function MajorRankingList({ ranking }) {
+export default function MajorRankingList({ ranking = [], alternative, assessmentId }) {
+    const otherChoices = ranking.slice(1);
+    if (otherChoices.length === 0) return null;
+
     return (
-        <section aria-label="Ranking Komparasi" className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 space-y-6 shadow-xs">
-            <div>
-                <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <BarChart3 className="w-5 h-5 text-indigo-600" />
-                    Komparasi Persentase 4 Program Keahlian
-                </h3>
-                <p className="text-xs text-slate-500 mt-1">
-                    Perbandingan nilai preferensi $V_j$ hasil agregasi fungsi utilitas dan pembobotan kurva ROC.
-                </p>
-            </div>
+        <section aria-label="Pilihan lainnya" className="pt-1">
+            <h3 className="text-sm sm:text-base font-bold text-[#111827] mb-3">
+                Pilihan lainnya
+            </h3>
 
-            <div className="space-y-4">
-                {ranking.map((item, idx) => {
-                    const isFirst = idx === 0;
+            <div className="border-t border-[#E5E7EB] divide-y divide-[#E5E7EB]">
+                {otherChoices.map((item) => {
+                    const isAlternative = alternative && item.major_id === alternative.major_id;
 
                     return (
-                        <div
-                            key={item.code}
-                            className={`p-4 rounded-2xl border transition-all ${
-                                isFirst
-                                    ? 'bg-indigo-50/70 border-indigo-200'
-                                    : 'bg-slate-50 border-slate-200'
-                            }`}
-                        >
-                            <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-3">
-                                    <span
-                                        className={`w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ${
-                                            isFirst ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-700'
-                                        }`}
-                                    >
-                                        #{item.rank}
+                        <div key={item.code} className="py-5">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="flex items-start gap-4 min-w-0">
+                                    <span className="text-sm text-[#4B5563] tabular-nums w-4 pt-0.5 shrink-0">
+                                        {item.rank}
                                     </span>
-                                    <div>
-                                        <span className="font-bold text-sm text-slate-900">{item.name}</span>
-                                        <span className="text-xs text-slate-500 ml-2">({item.code})</span>
+                                    <div className="min-w-0">
+                                        <div className="font-bold text-sm text-[#111827] leading-snug">
+                                            {item.name}
+                                        </div>
+                                        <div className="text-xs text-[#6B7280] mt-0.5 tabular-nums">
+                                            {item.is_full ? 'Kuota penuh' : `Sisa ${item.remaining_quota} kursi`}
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div className="text-right">
-                                    <span className="text-base font-extrabold text-slate-900 font-mono">
+                                <div className="flex items-center justify-between sm:justify-end gap-3 pl-8 sm:pl-0 shrink-0">
+                                    {isAlternative && (
+                                        <Link
+                                            href={`/pendaftaran?assessment_id=${assessmentId}&major_id=${item.major_id}`}
+                                            className="min-h-[36px] inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg border border-[#CBD5E1] bg-white hover:border-[#144E5A] hover:text-[#144E5A] text-xs font-semibold text-[#111827] transition-colors"
+                                        >
+                                            Pilih sebagai cadangan
+                                        </Link>
+                                    )}
+                                    <span className="text-base sm:text-lg font-extrabold text-[#111827] tabular-nums w-16 text-right">
                                         {item.percentage}%
                                     </span>
                                 </div>
                             </div>
 
-                            {/* Progress Bar */}
-                            <div className="h-2.5 w-full bg-slate-200/80 rounded-full overflow-hidden">
+                            <div className="mt-3 ml-8 h-1.5 bg-[#E5EBEE] rounded-full overflow-hidden">
                                 <div
-                                    className={`h-full rounded-full transition-all duration-700 ${
-                                        isFirst
-                                            ? 'bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500'
-                                            : 'bg-slate-400'
-                                    }`}
-                                    style={{ width: `${item.percentage}%` }}
+                                    className="h-full bg-[#7F989E] rounded-full transition-all duration-300"
+                                    style={{ width: `${Math.min(100, Math.max(0, item.percentage))}%` }}
                                 />
                             </div>
                         </div>

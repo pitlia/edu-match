@@ -18,6 +18,3 @@ Route::get('/katalog-jurusan', [EduMatchController::class, 'majorsCatalog'])->na
 Route::get('/pendaftaran', [EduMatchController::class, 'registerForm'])->name('registration.form');
 Route::post('/pendaftaran', [EduMatchController::class, 'storeRegistration'])->name('registration.store');
 Route::get('/pendaftaran/bukti/{number}', [EduMatchController::class, 'registrationProof'])->name('registration.proof');
-
-// Modul Riset & Validasi Empiris TA (Ground Truth & ROC Analysis)
-Route::get('/validasi-ta', [EduMatchController::class, 'simulation'])->name('simulation.lab');

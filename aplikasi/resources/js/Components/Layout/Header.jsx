@@ -1,80 +1,87 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from '@inertiajs/react';
-import { GraduationCap, Sparkles } from 'lucide-react';
 import Sidebar from './Sidebar';
 
 export default function Header({ navItems }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const triggerRef = useRef(null);
+
+    const handleClose = () => {
+        setSidebarOpen(false);
+        triggerRef.current?.focus();
+    };
 
     return (
         <>
-            <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/80 border-b border-slate-200 shadow-xs">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between h-16">
-                        {/* Left: Animated Hamburger Toggle & Brand Logo */}
-                        <div className="flex items-center gap-3 sm:gap-4">
-                            {/* Animated Hamburger Icon Button */}
+            <header className="sticky top-0 z-40 bg-white print:hidden">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
+                        <Link
+                            href="/"
+                            className="font-extrabold text-xl tracking-tight text-[#111827] hover:text-[#144E5A] transition-colors"
+                        >
+                            EduMatch
+                        </Link>
+
+                        <nav aria-label="Navigasi Utama" className="hidden md:flex items-center gap-6 lg:gap-8">
+                            {navItems.map((item) => (
+                                <Link
+                                    key={item.name}
+                                    href={item.href}
+                                    aria-current={item.active ? 'page' : undefined}
+                                    className={`text-sm py-1.5 border-b-2 transition-colors ${
+                                        item.active
+                                            ? 'border-[#144E5A] text-[#111827] font-semibold'
+                                            : 'border-transparent text-[#374151] hover:text-[#111827] font-normal'
+                                    }`}
+                                >
+                                    {item.name}
+                                </Link>
+                            ))}
+                        </nav>
+
+                        <div className="flex items-center">
+                            <Link
+                                href="/tes-penjurusan"
+                                className="hidden md:inline-flex items-center justify-center min-h-[42px] px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#144E5A] hover:bg-[#0F3D47] active:bg-[#0B2E36] transition-colors"
+                            >
+                                Mulai tes
+                            </Link>
+
                             <button
+                                ref={triggerRef}
                                 type="button"
                                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                                className="p-2.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-100 text-slate-700 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-2xs group"
-                                aria-label={sidebarOpen ? 'Tutup navigasi' : 'Buka navigasi'}
+                                className="md:hidden min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-lg text-[#111827] hover:bg-gray-100 transition-colors"
+                                aria-label={sidebarOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
                                 aria-expanded={sidebarOpen}
                             >
-                                <div className="w-5 h-4 flex flex-col justify-between relative">
-                                    {/* Line 1 */}
+                                <div className="w-5 h-3.5 flex flex-col justify-between" aria-hidden="true">
                                     <span
-                                        className={`h-0.5 w-full bg-current rounded-full transition-all duration-300 ease-in-out transform origin-center ${
-                                            sidebarOpen ? 'rotate-45 translate-y-[7px]' : ''
+                                        className={`h-0.5 w-full bg-current transition-transform duration-200 origin-center ${
+                                            sidebarOpen ? 'rotate-45 translate-y-[6px]' : ''
                                         }`}
                                     />
-                                    {/* Line 2 */}
                                     <span
-                                        className={`h-0.5 w-full bg-current rounded-full transition-all duration-200 ease-in-out ${
-                                            sidebarOpen ? 'opacity-0 scale-x-0' : 'opacity-100'
+                                        className={`h-0.5 w-full bg-current transition-opacity duration-150 ${
+                                            sidebarOpen ? 'opacity-0' : 'opacity-100'
                                         }`}
                                     />
-                                    {/* Line 3 */}
                                     <span
-                                        className={`h-0.5 w-full bg-current rounded-full transition-all duration-300 ease-in-out transform origin-center ${
-                                            sidebarOpen ? '-rotate-45 -translate-y-[7px]' : ''
+                                        className={`h-0.5 w-full bg-current transition-transform duration-200 origin-center ${
+                                            sidebarOpen ? '-rotate-45 -translate-y-[6px]' : ''
                                         }`}
                                     />
                                 </div>
                             </button>
-
-                            {/* Brand Logo */}
-                            <Link href="/" className="flex items-center gap-2.5 group">
-                                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-pink-500 p-0.5 shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-                                    <div className="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
-                                        <GraduationCap className="w-5 h-5 text-indigo-600 group-hover:text-indigo-700" />
-                                    </div>
-                                </div>
-                                <span className="font-bold text-lg tracking-tight text-slate-900 group-hover:text-indigo-600 transition-colors">
-                                    EduMatch
-                                </span>
-                            </Link>
-                        </div>
-
-                        {/* Right: Quick Action CTA */}
-                        <div className="flex items-center gap-3">
-                            <Link
-                                href="/tes-penjurusan"
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-700 hover:to-pink-700 shadow-md shadow-indigo-500/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
-                            >
-                                <Sparkles className="w-3.5 h-3.5" />
-                                <span className="hidden sm:inline">Mulai Tes Asesmen</span>
-                                <span className="sm:hidden">Tes</span>
-                            </Link>
                         </div>
                     </div>
                 </div>
             </header>
 
-            {/* Responsive Sidebar Drawer */}
             <Sidebar
                 isOpen={sidebarOpen}
-                onClose={() => setSidebarOpen(false)}
+                onClose={handleClose}
                 navItems={navItems}
             />
         </>

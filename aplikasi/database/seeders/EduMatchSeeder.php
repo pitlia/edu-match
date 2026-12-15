@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Criterion;
 use App\Models\Major;
 use App\Models\MajorCriteriaWeight;
+use App\Models\RiasecQuestion;
 use App\Services\SmarterSpkService;
 use Illuminate\Database\Seeder;
 
@@ -21,7 +22,7 @@ class EduMatchSeeder extends Seeder
                 'name' => 'Rekayasa Perangkat Lunak',
                 'description' => 'Fokus pada pengembangan aplikasi web, mobile, sistem komputasi awan, dan rekayasa kecerdasan buatan terapan.',
                 'quota' => 72,
-                'enrolled_count' => 48,
+                'enrolled_count' => 0,
                 'badge_color' => 'indigo',
                 'icon' => 'Code2',
                 'facilities' => [
@@ -42,7 +43,7 @@ class EduMatchSeeder extends Seeder
                 'name' => 'Desain Komunikasi Visual (Multimedia)',
                 'description' => 'Mempelajari perancangan identitas visual, ilustrasi digital, videografi, motion graphics, dan UI/UX interaktif.',
                 'quota' => 72,
-                'enrolled_count' => 65,
+                'enrolled_count' => 0,
                 'badge_color' => 'purple',
                 'icon' => 'Palette',
                 'facilities' => [
@@ -63,7 +64,7 @@ class EduMatchSeeder extends Seeder
                 'name' => 'Tata Busana (Fashion Design)',
                 'description' => 'Menghasilkan perancang busana profesional, penguasaan pola digital, teknik draping, tekstil, dan industri busana siap pakai.',
                 'quota' => 36,
-                'enrolled_count' => 20,
+                'enrolled_count' => 0,
                 'badge_color' => 'rose',
                 'icon' => 'Scissors',
                 'facilities' => [
@@ -84,7 +85,7 @@ class EduMatchSeeder extends Seeder
                 'name' => 'Agribisnis Tanaman Perkebunan & Hortikultura',
                 'description' => 'Teknologi pertanian modern, smart farming berbasis IoT, budidaya hidroponik, bioteknologi tanaman, dan agribisnis komoditas bernilai tinggi.',
                 'quota' => 36,
-                'enrolled_count' => 14,
+                'enrolled_count' => 0,
                 'badge_color' => 'emerald',
                 'icon' => 'Leaf',
                 'facilities' => [
@@ -202,6 +203,37 @@ class EduMatchSeeder extends Seeder
                     ]
                 );
             }
+        }
+
+        // 4. Bank Butir Instrumen RIASEC (Dinamis di DB)
+        $riasecQuestions = [
+            ['code' => 'q_r1', 'category' => 'RIASEC_R', 'text' => 'Saya senang merakit, memperbaiki, atau mengotak-atik perangkat fisik dan mesin.'],
+            ['code' => 'q_r2', 'category' => 'RIASEC_R', 'text' => 'Saya lebih suka bekerja di luar ruangan atau laboratorium praktik daripada duduk seharian.'],
+            ['code' => 'q_r3', 'category' => 'RIASEC_R', 'text' => 'Saya tertarik mempelajari cara kerja tanaman, tanah, atau alat-alat teknologi budidaya.'],
+            ['code' => 'q_i1', 'category' => 'RIASEC_I', 'text' => 'Saya tertantang memecahkan masalah logika matematika, teka-teki logika, atau algoritma.'],
+            ['code' => 'q_i2', 'category' => 'RIASEC_I', 'text' => 'Saya suka mencari tahu cara kerja program komputer atau menganalisis data empiris.'],
+            ['code' => 'q_i3', 'category' => 'RIASEC_I', 'text' => 'Saya senang mengeksplorasi eksperimen ilmiah dan mencari solusi dari fenomena sains.'],
+            ['code' => 'q_a1', 'category' => 'RIASEC_A', 'text' => 'Saya gemar menggambar, mendesain grafis, atau mengedit foto/video secara kreatif.'],
+            ['code' => 'q_a2', 'category' => 'RIASEC_A', 'text' => 'Saya peka terhadap keindahan estetika, keserasian warna, dan gaya berpakaian/busana.'],
+            ['code' => 'q_a3', 'category' => 'RIASEC_A', 'text' => 'Saya menyukai kebebasan berekspresi secara visual tanpa terikat aturan yang monoton.'],
+            ['code' => 'q_s1', 'category' => 'RIASEC_S', 'text' => 'Saya merasa nyaman berdiskusi, membantu orang lain, dan bekerja sama dalam kelompok.'],
+            ['code' => 'q_s2', 'category' => 'RIASEC_S', 'text' => 'Saya senang mengajari teman yang kesulitan memahami suatu topik pelajaran.'],
+            ['code' => 'q_e1', 'category' => 'RIASEC_E', 'text' => 'Saya tertarik merintis bisnis, menjual produk, atau mempromosikan ide ke orang lain.'],
+            ['code' => 'q_e2', 'category' => 'RIASEC_E', 'text' => 'Saya percaya diri memimpin suatu regu atau kelompok dalam menyelesaikan proyek.'],
+            ['code' => 'q_c1', 'category' => 'RIASEC_C', 'text' => 'Saya teliti memeriksa detail kecil, ukuran presisi, dan kesalahan dalam pekerjaan.'],
+            ['code' => 'q_c2', 'category' => 'RIASEC_C', 'text' => 'Saya menyukai pekerjaan yang tertata rapi, sistematis, dan mengikuti panduan baku.'],
+        ];
+
+        foreach ($riasecQuestions as $index => $q) {
+            RiasecQuestion::updateOrCreate(
+                ['code' => $q['code']],
+                [
+                    'category' => $q['category'],
+                    'text' => $q['text'],
+                    'sort_order' => $index + 1,
+                    'is_active' => true,
+                ]
+            );
         }
     }
 }
